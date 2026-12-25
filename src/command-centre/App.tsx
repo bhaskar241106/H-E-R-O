@@ -8,6 +8,7 @@ import type {
   OverviewSituationCounts,
 } from '@trinetra/api-client';
 import { AuthProvider, useAuth } from './auth/AuthContext';
+import { LoginScreen } from './components/LoginScreen';
 import { CommandCentreLayout } from './components/CommandCentreLayout';
 import { DashboardOverview } from './components/DashboardOverview';
 import { GeographicalIntelligenceView } from './components/GeographicalIntelligenceView';
@@ -578,6 +579,37 @@ function AuthenticatedCommandCentre({
   );
 }
 
+function CommandCentreGate({
+  initialRoute = 'overview',
+  onBackToStory,
+}: {
+  initialRoute?: NavRouteId;
+  onBackToStory?: () => void;
+}) {
+  const {
+    status,
+    signInWithPassword,
+    signInWithPhrase,
+    resetLocalVault,
+    requestPasswordReset,
+  } = useAuth();
+  const safeInitial = safeRoute(initialRoute);
+
+  if (status !== 'authenticated') {
+    return (
+      <LoginScreen
+        onSignInWithPassword={signInWithPassword}
+        onSignInWithPhrase={signInWithPhrase}
+        onResetLocalVault={resetLocalVault}
+        onRequestPasswordReset={requestPasswordReset}
+        onBackToStory={onBackToStory}
+      />
+    );
+  }
+
+  return <AuthenticatedCommandCentre initialRoute={safeInitial} onBackToStory={onBackToStory} />;
+}
+
 export function App({
   initialRoute = 'overview',
   onBackToStory,
@@ -587,7 +619,7 @@ export function App({
 }) {
   return (
     <AuthProvider>
-      <AuthenticatedCommandCentre initialRoute={initialRoute} onBackToStory={onBackToStory} />
+      <CommandCentreGate initialRoute={initialRoute} onBackToStory={onBackToStory} />
     </AuthProvider>
   );
 }

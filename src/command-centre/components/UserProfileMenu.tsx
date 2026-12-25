@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, ChevronDown, User } from 'lucide-react';
+import { ArrowLeft, ChevronDown, LogOut, User } from 'lucide-react';
 import type { AuthenticatedUserContext } from '@trinetra/api-client';
 
 export interface UserProfileMenuProps {
@@ -16,7 +16,7 @@ const ROLE_LABELS: Record<string, string> = {
   observer: 'Observer (Read-Only)',
 };
 
-export function UserProfileMenu({ user, onBackToStory }: UserProfileMenuProps) {
+export function UserProfileMenu({ user, onSignOut, onBackToStory }: UserProfileMenuProps) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -64,6 +64,18 @@ export function UserProfileMenu({ user, onBackToStory }: UserProfileMenuProps) {
               <span>Return to Globe Story</span>
             </button>
           )}
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setOpen(false);
+              onSignOut();
+            }}
+            className="mt-1 flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left font-medium text-lost-t transition hover:bg-lost/12"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            <span>Sign Out</span>
+          </button>
         </div>
       )}
     </div>

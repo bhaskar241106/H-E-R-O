@@ -1,0 +1,278 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  --color-tactical-black: #F8FAFC;      /* Main light slate canvas background */
+  --color-tactical-panel: #FFFFFF;      /* Clean white card panels */
+  --color-tactical-cyan: #0284C7;       /* Modern Police Sky/Cyan blue */
+  --color-tactical-blue: #1E3A8A;       /* Classic Deep Police Blue */
+  --color-tactical-green: #10B981;      /* Operational Emerald Green */
+  --color-tactical-amber: #F59E0B;      /* Warning Amber */
+  --color-tactical-red: #EF4444;        /* Critical SOS Red */
+  --color-tactical-gray-800: #F1F5F9;   /* Light gray hover states */
+  --color-tactical-gray-900: #E2E8F0;   /* Light headers & separators */
+  
+  --font-mono: "JetBrains Mono", "SF Mono", Menlo, Monaco, Consolas, monospace;
+}
+
+:root {
+  --background: #F8FAFC;
+  --foreground: #0F172A;
+  --ux4g-primary: #0B2348;
+  --ux4g-primary-accent: #1557A6;
+  --ux4g-brand-violet: #4A2BC2;
+  --ux4g-success: #1AA64A;
+  --ux4g-warning: #FFAB27;
+  --ux4g-danger: #F55E57;
+  color-scheme: light;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: "Noto Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+  overflow-x: hidden;
+  accent-color: #1557A6;
+}
+
+/* UX4G WCAG 2.1 AA Keyboard Focus Ring */
+:where(button, input, select, textarea, a):focus-visible {
+  outline: 2px solid #1557A6;
+  outline-offset: 2px;
+}
+
+@supports not (accent-color: #0284c7) {
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 4px;
+    background: #cbd5e1;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #0284c7;
+    margin-top: -4px;
+    cursor: pointer;
+  }
+}
+
+.intel-table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(440px, 68vh);
+  container-type: inline-size;
+}
+
+.intel-table-wrapper thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+}
+
+/* Cross-browser brand-consistent range slider */
+input[type="range"].hero-range-slider {
+  --slider-track-size: 0.45rem;
+  --slider-thumb-size: 1.05rem;
+  --slider-track-radius: 999px;
+  --slider-thumb-radius: 50%;
+  --slider-track-color: #CBD5E1;
+  --slider-fill-color: #0788C9;
+  --slider-thumb-color: #FFFFFF;
+  --slider-direction: to right;
+
+  --attr-min: 0;
+  --attr-max: 100;
+  --control-value: 50;
+  --slider-progress: calc(
+    progress(var(--control-value), var(--attr-min), var(--attr-max)) * 100%
+  );
+
+  appearance: none;
+  inline-size: 100%;
+  block-size: 1.75rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+@supports not (opacity: progress(1, 0, 100)) {
+  input[type="range"].hero-range-slider {
+    --slider-progress: calc(
+      (var(--control-value) - var(--attr-min)) /
+      (var(--attr-max) - var(--attr-min)) * 100%
+    );
+  }
+}
+
+input[type="range"].hero-range-slider:dir(rtl) {
+  --slider-direction: to left;
+}
+
+input[type="range"].hero-range-slider::-webkit-slider-runnable-track {
+  block-size: var(--slider-track-size);
+  border: 0;
+  border-radius: var(--slider-track-radius);
+  background: linear-gradient(
+    var(--slider-direction),
+    var(--slider-fill-color) var(--slider-progress),
+    var(--slider-track-color) var(--slider-progress)
+  );
+}
+
+input[type="range"].hero-range-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  inline-size: var(--slider-thumb-size);
+  block-size: var(--slider-thumb-size);
+  margin-block-start: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2);
+  border: 2px solid var(--slider-fill-color);
+  border-radius: var(--slider-thumb-radius);
+  background: var(--slider-thumb-color);
+  box-shadow: 0 1px 3px rgba(11, 25, 61, 0.25);
+}
+
+input[type="range"].hero-range-slider::-moz-range-track {
+  block-size: var(--slider-track-size);
+  border: 0;
+  border-radius: var(--slider-track-radius);
+  background: var(--slider-track-color);
+}
+
+input[type="range"].hero-range-slider::-moz-range-progress {
+  block-size: var(--slider-track-size);
+  border-radius: var(--slider-track-radius);
+  background: var(--slider-fill-color);
+}
+
+input[type="range"].hero-range-slider::-moz-range-thumb {
+  inline-size: var(--slider-thumb-size);
+  block-size: var(--slider-thumb-size);
+  border: 2px solid var(--slider-fill-color);
+  border-radius: var(--slider-thumb-radius);
+  background: var(--slider-thumb-color);
+  box-shadow: 0 1px 3px rgba(11, 25, 61, 0.25);
+}
+
+input[type="range"].hero-range-slider:focus-visible {
+  outline: 2px solid var(--slider-fill-color);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+/* Custom Telemetry Scrollbars for Light Theme */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F8FAFC;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border: 1px solid rgba(2, 132, 199, 0.1);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(2, 132, 199, 0.4);
+}
+
+/* Blinking animations for status LEDs */
+@keyframes led-blink {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+.animate-led-blink {
+  animation: led-blink 1.5s infinite;
+}
+
+@keyframes scan-radar {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100%); }
+}
+
+.animate-radar-scan {
+  animation: scan-radar 4s linear infinite;
+}
+
+/* Modern light glassmorphism panel styles */
+.tactical-glass {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03), 0 1px 3px rgba(15, 23, 42, 0.02);
+}
+
+.tactical-glow-cyan {
+  box-shadow: 0 0 15px rgba(2, 132, 199, 0.08);
+}
+
+.tactical-glow-red {
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.15);
+}
+
+.tactical-grid-bg {
+  background-size: 30px 30px;
+  background-image: 
+    linear-gradient(to right, rgba(15, 23, 42, 0.015) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.015) 1px, transparent 1px);
+}
+
+/* Native <dialog> modal scroll-chaining guard */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Edge-resilient header notification popover */
+@supports (position-area: block-end) {
+  [popover].hero-notif-popover {
+    inset: auto;
+    margin: 0;
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}
+
+@supports not (position-area: block-end) {
+  [popover].hero-notif-popover {
+    position: fixed;
+    inset: 4.5rem 1.25rem auto auto;
+    margin: 0;
+  }
+}
+
+/* Consistent accessible keyboard focus indicator across all HERO portals */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #0284c7;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

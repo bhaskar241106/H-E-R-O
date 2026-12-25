@@ -1,0 +1,42 @@
+{
+  "name": "frontend",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "main": "electron.js",
+  "scripts": {
+    "dev": "next dev -p 3005 -H 0.0.0.0",
+    "build": "next build",
+    "start": "next start -p 3005",
+    "lint": "eslint",
+    "test": "tsc --rootDir src --target es2022 --module commonjs --moduleResolution node --esModuleInterop --outDir /tmp/hero-fe-test src/utils/sosTrailUtils.ts src/utils/apDistricts.ts src/utils/offlineMapUtils.ts src/utils/mapGeoUtils.ts src/utils/gisAnalysisUtils.ts src/services/mission/MissionOfflineQueue.ts src/services/sync/SyncClient.ts src/services/mesh/PeerRelayService.ts src/plugins/HeroNearbyPeerPlugin.ts src/services/queue/OfflineDatabase.ts src/services/events/EventBus.ts src/utils/uuid.ts && node --test tests/*.test.mjs",
+    "electron:start": "electron .",
+    "electron:offline": "npm run build && electron .",
+    "electron:package": "electron-packager . HERODistrictCommand --platform=win32 --arch=x64 --out=dist/ --overwrite --ignore=\"(dist|\\\\.next/cache|android|\\\\.git)\""
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.4.0",
+    "@capacitor/cli": "^8.4.0",
+    "@capacitor/core": "^8.4.0",
+    "dexie": "^4.4.3",
+    "leaflet": "^1.9.4",
+    "lucide-react": "^1.17.0",
+    "next": "16.2.7",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "socket.io-client": "^4.8.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/leaflet": "^1.9.21",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "electron": "^42.4.1",
+    "electron-packager": "^17.1.2",
+    "eslint": "^9",
+    "eslint-config-next": "16.2.7",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}

@@ -12,6 +12,8 @@ interface UsgsFeature {
     time: number | null;
     updated: number | null;
     title: string | null;
+    url: string | null;
+    mmi: number | null;
     alert: string | null;
     status: string | null;
     tsunami: number | null;
@@ -33,8 +35,32 @@ export interface LiveUsgsFeed {
   fetchedAt: string;
 }
 
+export interface Earthquake24hRecord {
+  id: string;
+  mag: number;
+  place: string;
+  timeIso: string;
+  lat: number;
+  lon: number;
+  depthKm: number | null;
+  alert: string | null;
+  mmi: number | null;
+  tsunami: boolean;
+  status: string;
+  url: string | null;
+  inIndia: boolean;
+}
+
+export interface Past24hEarthquakeFeed {
+  india24h: Earthquake24hRecord[];
+  globalSignificant24h: Earthquake24hRecord[];
+  fetchedAt: string;
+}
+
 const USGS_INDIA_URL =
   'https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&minlatitude=6&maxlatitude=36&minlongitude=68&maxlongitude=98&minmagnitude=4.0&orderby=time&limit=15';
+
+const USGS_24H_ALL_URL = 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson';
 
 let cachedFeed: { data: LiveUsgsFeed; expiresAt: number } | null = null;
 let inflight: Promise<LiveUsgsFeed> | null = null;
@@ -59,6 +85,54 @@ function emptyFeed(): LiveUsgsFeed {
     },
     fetchedAt: new Date().toISOString(),
   };
+}
+
+function isWithinIndiaBounds(lat: number, lon: number): boolean {
+  return lat >= 6 && lat <= 36 && lon >= 68 && lon <= 98;
+}
+
+export async function fetchPast24hEarthquakes(): Promise<Past24hEarthquakeFeed> {
+  try {
+    const res = await fetch(USGS_24H_ALL_URL);
+    if (!res.ok) {
+      return { india24h: [], globalSignificant24h: [], fetchedAt: new Date().toISOString() };
+    }
+    const json = (await res.json()) as UsgsResponse;
+    const features = Array.isArray(json.features) ? json.features : [];
+    const now = Date.now();
+
+    const parsed: Earthquake24hRecord[] = features
+      .filter((f) => f.geometry?.coordinates && f.geometry.coordinates.length >= 2)
+      .map((f) => {
+        const [lon, lat, depth] = f.geometry!.coordinates;
+        const mag = typeof f.properties.mag === 'number' ? f.properties.mag : 0;
+        const ts = typeof f.properties.time === 'number' ? f.properties.time : now;
+        return {
+          id: f.id,
+          mag,
+          place: f.properties.place ?? 'Seismic Region',
+          timeIso: new Date(ts).toISOString(),
+          lat,
+          lon,
+          depthKm: typeof depth === 'number' ? depth : null,
+          alert: f.properties.alert ?? null,
+          mmi: typeof f.properties.mmi === 'number' ? f.properties.mmi : null,
+          tsunami: f.properties.tsunami === 1,
+          status: f.properties.status ?? 'automatic',
+          url: f.properties.url ?? null,
+          inIndia: isWithinIndiaBounds(lat, lon),
+        };
+      })
+      .sort((a, b) => Date.parse(b.timeIso) - Date.parse(a.timeIso));
+
+    return {
+      india24h: parsed.filter((q) => q.inIndia),
+      globalSignificant24h: parsed.filter((q) => q.mag >= 4.5).slice(0, 25),
+      fetchedAt: new Date().toISOString(),
+    };
+  } catch {
+    return { india24h: [], globalSignificant24h: [], fetchedAt: new Date().toISOString() };
+  }
 }
 
 export async function fetchLiveIndiaEarthquakes(forceRefresh = false): Promise<LiveUsgsFeed> {

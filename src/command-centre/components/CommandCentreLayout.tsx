@@ -11,8 +11,14 @@ export interface CommandCentreLayoutProps {
   apiClient: TrinetraApiClient | null;
   notifications: NotificationItem[];
   realtimeStatus: 'connected' | 'disconnected';
+  desktopAlertsEnabled: boolean;
+  desktopPermission: NotificationPermission | 'unsupported';
+  lastPollAt: string | null;
+  pollingNow: boolean;
   onSelectRoute: (route: NavRouteId) => void;
   onMarkAllNotificationsRead: () => void;
+  onToggleDesktopAlerts: () => void;
+  onRefreshNotifications: () => void;
   onSignOut: () => void;
   onBackToStory?: (() => void) | undefined;
   onNavigateToGeography?: ((unitName: string, level: string) => void) | undefined;
@@ -25,8 +31,14 @@ export function CommandCentreLayout({
   apiClient,
   notifications,
   realtimeStatus,
+  desktopAlertsEnabled,
+  desktopPermission,
+  lastPollAt,
+  pollingNow,
   onSelectRoute,
   onMarkAllNotificationsRead,
+  onToggleDesktopAlerts,
+  onRefreshNotifications,
   onSignOut,
   onBackToStory,
   onNavigateToGeography,
@@ -55,8 +67,14 @@ export function CommandCentreLayout({
         notifications={notifications}
         notificationsOpen={notificationsOpen}
         realtimeStatus={realtimeStatus}
+        desktopAlertsEnabled={desktopAlertsEnabled}
+        desktopPermission={desktopPermission}
+        lastPollAt={lastPollAt}
+        pollingNow={pollingNow}
         onToggleNotifications={() => setNotificationsOpen((o) => !o)}
         onMarkAllNotificationsRead={onMarkAllNotificationsRead}
+        onToggleDesktopAlerts={onToggleDesktopAlerts}
+        onRefreshNotifications={onRefreshNotifications}
         onSignOut={onSignOut}
         onBackToStory={onBackToStory}
         onToggleMobileMenu={() => setMobileNavOpen((o) => !o)}

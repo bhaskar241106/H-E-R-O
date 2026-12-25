@@ -12,8 +12,14 @@ export interface TopNavigationProps {
   notifications: NotificationItem[];
   notificationsOpen: boolean;
   realtimeStatus: 'connected' | 'disconnected';
+  desktopAlertsEnabled: boolean;
+  desktopPermission: NotificationPermission | 'unsupported';
+  lastPollAt: string | null;
+  pollingNow: boolean;
   onToggleNotifications: () => void;
   onMarkAllNotificationsRead: () => void;
+  onToggleDesktopAlerts: () => void;
+  onRefreshNotifications: () => void;
   onSignOut: () => void;
   onBackToStory?: (() => void) | undefined;
   onToggleMobileMenu?: (() => void) | undefined;
@@ -27,8 +33,14 @@ export function TopNavigation({
   notifications,
   notificationsOpen,
   realtimeStatus,
+  desktopAlertsEnabled,
+  desktopPermission,
+  lastPollAt,
+  pollingNow,
   onToggleNotifications,
   onMarkAllNotificationsRead,
+  onToggleDesktopAlerts,
+  onRefreshNotifications,
   onSignOut,
   onBackToStory,
   onToggleMobileMenu,
@@ -83,8 +95,14 @@ export function TopNavigation({
           open={notificationsOpen}
           notifications={notifications}
           realtimeStatus={realtimeStatus}
+          desktopAlertsEnabled={desktopAlertsEnabled}
+          desktopPermission={desktopPermission}
+          lastPollAt={lastPollAt}
+          pollingNow={pollingNow}
           onToggleOpen={onToggleNotifications}
           onMarkAllRead={onMarkAllNotificationsRead}
+          onToggleDesktopAlerts={onToggleDesktopAlerts}
+          onRefreshNow={onRefreshNotifications}
         />
         <UserProfileMenu user={user} onSignOut={onSignOut} onBackToStory={onBackToStory} />
       </div>

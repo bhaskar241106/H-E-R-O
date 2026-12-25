@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type {
   AdminUnitRecord,
   DisasterEventRecord,
@@ -19,7 +19,7 @@ import { AnalyticsReportingView } from './components/AnalyticsReportingView';
 import { IntelligenceModuleRenderer } from './components/intelligence/IntelligenceModuleRenderer';
 import { DisasterIntelligence3DView } from './components/intelligence/DisasterIntelligence3DView';
 import { OperationalZoneDetailModal } from './components/geo/OperationalAlertZonesPanel';
-import { fetchLiveIndiaEarthquakes } from './services/usgsEarthquakes';
+import { fetchLiveIndiaEarthquakes, fetchPast24hEarthquakes, type Earthquake24hRecord } from './services/usgsEarthquakes';
 import type { IntelligenceModuleId } from './config/intelligenceModules';
 import type { NotificationItem } from './components/NotificationPanel';
 import { INITIAL_AND_PLANNED_LAYERS, type GisLayerDefinition } from './gis/layerRegistry';
@@ -70,6 +70,25 @@ function AuthenticatedCommandCentre({
   const [realtimeStatus, setRealtimeStatus] = useState<'connected' | 'disconnected'>('disconnected');
   const [focusedIncidentId, setFocusedIncidentId] = useState<string | null>(null);
   const [focusedEvidenceId, setFocusedEvidenceId] = useState<string | null>(null);
+  const [lastPollAt, setLastPollAt] = useState<string | null>(null);
+  const [pollingNow, setPollingNow] = useState(false);
+  const [desktopPermission, setDesktopPermission] = useState<NotificationPermission | 'unsupported'>(() =>
+    typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : 'unsupported',
+  );
+  const [desktopAlertsEnabled, setDesktopAlertsEnabled] = useState<boolean>(() => {
+    try {
+      return (
+        typeof window !== 'undefined' &&
+        'Notification' in window &&
+        Notification.permission === 'granted' &&
+        localStorage.getItem('trinetra-desktop-alerts') === 'true'
+      );
+    } catch {
+      return false;
+    }
+  });
+  const seenUsgsIdsRef = useRef<Set<string>>(new Set());
+  const hasSeeded24hRef = useRef(false);
 
   const loadDashboardData = useCallback(async () => {
     if (!apiClient) return;
@@ -148,6 +167,102 @@ function AuthenticatedCommandCentre({
     void refreshOperationalZones();
   }, [loadDashboardData, refreshOperationalZones]);
 
+  const toNotificationItem = useCallback((q: Earthquake24hRecord, markUnread: boolean): NotificationItem => {
+    const depthLabel = q.depthKm !== null ? `Depth ${q.depthKm.toFixed(1)} km` : 'Depth N/A';
+    const alertLabel = q.alert ? ` · Alert ${q.alert.toUpperCase()}` : '';
+    const mmiLabel = q.mmi !== null ? ` · MMI ${q.mmi.toFixed(1)}` : '';
+    return {
+      id: `usgs-24h-${q.id}`,
+      category: 'realtime',
+      scope: q.inIndia ? 'india' : 'global',
+      title: `M ${q.mag.toFixed(1)} · ${q.place}`,
+      details: `${depthLabel}${mmiLabel}${alertLabel}`,
+      coords: `${q.lat.toFixed(3)}°, ${q.lon.toFixed(3)}°`,
+      url: q.url,
+      timestamp: q.timeIso,
+      read: !markUnread,
+    };
+  }, []);
+
+  const pollPast24hEarthquakes = useCallback(async () => {
+    setPollingNow(true);
+    const feed = await fetchPast24hEarthquakes();
+    setLastPollAt(feed.fetchedAt);
+    setRealtimeStatus('connected');
+
+    const combined = [...feed.india24h, ...feed.globalSignificant24h.filter((g) => !g.inIndia)]
+      .sort((a, b) => Date.parse(b.timeIso) - Date.parse(a.timeIso))
+      .slice(0, 30);
+
+    if (!hasSeeded24hRef.current) {
+      hasSeeded24hRef.current = true;
+      combined.forEach((q) => seenUsgsIdsRef.current.add(q.id));
+      const seeded = combined.map((q) => toNotificationItem(q, q.inIndia));
+      setNotifications((prev) => {
+        const existingIds = new Set(prev.map((n) => n.id));
+        return [...seeded.filter((s) => !existingIds.has(s.id)), ...prev].slice(0, 35);
+      });
+      setPollingNow(false);
+      return;
+    }
+
+    const newlyDetected = combined.filter((q) => !seenUsgsIdsRef.current.has(q.id));
+    if (newlyDetected.length > 0) {
+      newlyDetected.forEach((q) => seenUsgsIdsRef.current.add(q.id));
+      const freshItems = newlyDetected.map((q) => toNotificationItem(q, true));
+      setNotifications((prev) => [...freshItems, ...prev].slice(0, 35));
+      void loadDashboardData();
+
+      if (
+        desktopAlertsEnabled &&
+        typeof window !== 'undefined' &&
+        'Notification' in window &&
+        Notification.permission === 'granted'
+      ) {
+        const top = newlyDetected[0];
+        new Notification(`Earthquake M ${top.mag.toFixed(1)} Detected`, {
+          body: `${top.place}${top.depthKm !== null ? ` · Depth ${top.depthKm.toFixed(1)} km` : ''}`,
+        });
+      }
+    }
+    setPollingNow(false);
+  }, [desktopAlertsEnabled, loadDashboardData, toNotificationItem]);
+
+  useEffect(() => {
+    void pollPast24hEarthquakes();
+    const timer = window.setInterval(() => {
+      void pollPast24hEarthquakes();
+    }, 60_000);
+    return () => window.clearInterval(timer);
+  }, [pollPast24hEarthquakes]);
+
+  const handleToggleDesktopAlerts = useCallback(async () => {
+    if (typeof window === 'undefined' || !('Notification' in window)) return;
+    if (Notification.permission === 'granted') {
+      const next = !desktopAlertsEnabled;
+      setDesktopAlertsEnabled(next);
+      try {
+        localStorage.setItem('trinetra-desktop-alerts', String(next));
+      } catch {
+        // ignore storage errors
+      }
+      return;
+    }
+    const perm = await Notification.requestPermission();
+    setDesktopPermission(perm);
+    if (perm === 'granted') {
+      setDesktopAlertsEnabled(true);
+      try {
+        localStorage.setItem('trinetra-desktop-alerts', 'true');
+      } catch {
+        // ignore storage errors
+      }
+      new Notification('TriNetra Live Earthquake Alerts Enabled', {
+        body: 'You will receive desktop notifications for new USGS seismic events.',
+      });
+    }
+  }, [desktopAlertsEnabled]);
+
   useEffect(() => {
     if (!apiClient || !isLiveSession) return;
     setRealtimeStatus('connected');
@@ -160,15 +275,14 @@ function AuthenticatedCommandCentre({
           timestamp: new Date().toISOString(),
           read: false,
         },
-        ...prev.slice(0, 19),
+        ...prev.slice(0, 34),
       ]);
       void loadDashboardData();
     });
     return () => {
-      setRealtimeStatus('disconnected');
       unsubscribe();
     };
-  }, [apiClient, loadDashboardData]);
+  }, [apiClient, isLiveSession, loadDashboardData]);
 
   const selectRoute = useCallback((route: NavRouteId) => {
     const next = safeRoute(route);
@@ -239,10 +353,16 @@ function AuthenticatedCommandCentre({
       apiClient={apiClient}
       notifications={notifications}
       realtimeStatus={realtimeStatus}
+      desktopAlertsEnabled={desktopAlertsEnabled}
+      desktopPermission={desktopPermission}
+      lastPollAt={lastPollAt}
+      pollingNow={pollingNow}
       onSelectRoute={selectRoute}
       onMarkAllNotificationsRead={() =>
         setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))
       }
+      onToggleDesktopAlerts={() => void handleToggleDesktopAlerts()}
+      onRefreshNotifications={() => void pollPast24hEarthquakes()}
       onSignOut={() => void signOut()}
       onBackToStory={onBackToStory}
       onNavigateToGeography={() => selectRoute('geographical-intelligence')}

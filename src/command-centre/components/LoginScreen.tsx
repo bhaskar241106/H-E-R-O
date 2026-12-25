@@ -7,12 +7,12 @@ import {
   Download,
   Eye,
   EyeOff,
-  FileKey2,
   KeyRound,
   Lock,
   RefreshCw,
   ShieldCheck,
   User,
+  UserPlus,
 } from 'lucide-react';
 import { Logo, ThemeToggle } from '../../ui/bits';
 import {
@@ -40,13 +40,12 @@ export function LoginScreen({
   const [registeredList, setRegisteredList] = useState<OfficerVaultRecord[]>(() =>
     listRegisteredOfficers(),
   );
-  // Default to Login when an officer already has a Key PDF issued, otherwise start on Issue Key PDF
-  const [mode, setMode] = useState<'login' | 'issue'>(() =>
-    listRegisteredOfficers().length > 0 ? 'login' : 'issue',
+  const [mode, setMode] = useState<'login' | 'signup'>(() =>
+    listRegisteredOfficers().length > 0 ? 'login' : 'signup',
   );
 
-  // Issue Key PDF State
-  const [issueName, setIssueName] = useState('');
+  // First-Time Sign Up (Issue 12-Keyword Key PDF)
+  const [signupName, setSignupName] = useState('');
   const [pdfPassword, setPdfPassword] = useState('');
   const [showPdfPwd, setShowPdfPwd] = useState(false);
   const [issuedData, setIssuedData] = useState<{
@@ -56,7 +55,7 @@ export function LoginScreen({
     downloaded: boolean;
   } | null>(null);
 
-  // Login 5-Word Challenge State
+  // Officer Login (5-Word PDF Challenge)
   const [loginName, setLoginName] = useState(() => listRegisteredOfficers()[0]?.displayName ?? '');
   const [challengeIndices, setChallengeIndices] = useState<number[]>(() => pickRandom5Indices());
   const [challengeWords, setChallengeWords] = useState<Record<number, string>>({});
@@ -67,7 +66,7 @@ export function LoginScreen({
 
   const handleGenerateKeywordsAndEnroll = async (e: FormEvent) => {
     e.preventDefault();
-    if (!issueName.trim()) {
+    if (!signupName.trim()) {
       setError('Enter your Command Officer Name first.');
       return;
     }
@@ -78,7 +77,7 @@ export function LoginScreen({
     setSubmitting(true);
     setError(null);
     const keywords = generate12Keywords();
-    const record = await enrollOfficerVault(issueName, keywords);
+    const record = await enrollOfficerVault(signupName, keywords);
     setRegisteredList(listRegisteredOfficers());
     setIssuedData({ record, keywords, pdfPassword, downloaded: false });
     setLoginName(record.displayName);
@@ -97,7 +96,7 @@ export function LoginScreen({
     setIssuedData((prev) => (prev ? { ...prev, downloaded: true } : null));
   };
 
-  const handleProceedToSignIn = () => {
+  const handleProceedToLogin = () => {
     if (!issuedData) return;
     setLoginName(issuedData.record.displayName);
     setChallengeIndices(pickRandom5Indices());
@@ -121,7 +120,7 @@ export function LoginScreen({
       return;
     }
     if (!matchedOfficer) {
-      setError('Officer name not registered on this device yet. Issue your 12-Keyword Key PDF first.');
+      setError('Officer name not registered on this device yet. Use First-Time Sign Up first.');
       return;
     }
     const answers = challengeIndices.map((index) => ({
@@ -144,30 +143,37 @@ export function LoginScreen({
       data-lenis-prevent
       className="trinetra-command-shell relative flex h-screen w-screen flex-col overflow-y-auto bg-ink text-paper"
     >
-      {/* Orbital Glow + Centered Emblem Watermark */}
+      {/* Liquid Morphism Refractive Mesh + Emblem Watermark */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
         <div
-          className="absolute top-1/2 left-1/2 h-[640px] w-[640px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-25 blur-3xl"
+          className="liquid-orb-a absolute -top-24 left-[18%] h-[480px] w-[480px] opacity-35 blur-3xl"
           style={{
             background:
-              'radial-gradient(circle, color-mix(in srgb, var(--color-signal) 50%, transparent) 0%, color-mix(in srgb, var(--color-cyan) 18%, transparent) 45%, transparent 72%)',
+              'radial-gradient(circle at 35% 35%, color-mix(in srgb, var(--color-signal) 78%, transparent), color-mix(in srgb, var(--color-cyan) 42%, transparent) 55%, transparent 75%)',
+          }}
+        />
+        <div
+          className="liquid-orb-b absolute -right-16 -bottom-24 h-[520px] w-[520px] opacity-30 blur-3xl"
+          style={{
+            background:
+              'radial-gradient(circle at 60% 60%, color-mix(in srgb, var(--color-cyan) 65%, transparent), color-mix(in srgb, #6366f1 42%, transparent) 55%, transparent 76%)',
           }}
         />
         <img
           src="/ap-emblem-watermark.webp"
           alt=""
-          className="absolute top-1/2 left-1/2 h-[460px] w-[460px] -translate-x-1/2 -translate-y-1/2 object-contain opacity-[0.04] select-none"
+          className="absolute top-1/2 left-1/2 h-[480px] w-[480px] -translate-x-1/2 -translate-y-1/2 object-contain opacity-[0.045] select-none"
         />
       </div>
 
-      {/* Top Header */}
-      <header className="relative z-20 flex h-14 shrink-0 items-center justify-between border-b border-line bg-deep/85 px-4 backdrop-blur-xl sm:px-6">
+      {/* Frosted Liquid Top Bar */}
+      <header className="relative z-20 flex h-14 shrink-0 items-center justify-between border-b border-line bg-deep/65 px-4 backdrop-blur-2xl sm:px-6">
         <div className="flex items-center gap-3">
           {onBackToStory && (
             <button
               type="button"
               onClick={onBackToStory}
-              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-fill px-3 py-1.5 text-xs font-medium text-paper transition hover:border-signal/50 hover:bg-chip"
+              className="liquid-glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-paper transition hover:scale-[1.02]"
             >
               <ArrowLeft className="h-3.5 w-3.5 text-signal" />
               <span>Globe Story</span>
@@ -178,112 +184,127 @@ export function LoginScreen({
         </div>
 
         <div className="flex items-center gap-2.5">
-          <span className="hidden items-center gap-1.5 rounded-full border border-none/30 bg-none/10 px-3 py-1 font-mono text-[10px] font-medium text-none-t sm:inline-flex">
+          <span className="liquid-glass-pill hidden items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10px] font-semibold text-none-t sm:inline-flex">
             <Activity className="h-3 w-3" />
             <span>USGS Telemetry Online</span>
           </span>
-          <ThemeToggle className="!h-8 !w-8 border border-line bg-fill" />
+          <ThemeToggle className="liquid-glass-pill !h-8 !w-8" />
         </div>
       </header>
 
-      {/* Main Focused Portal */}
+      {/* Main Centered Liquid Glass Portal */}
       <main className="relative z-10 flex flex-1 items-center justify-center px-4 py-8">
-        <div className="w-full max-w-[490px] space-y-5">
+        <div className="w-full max-w-[495px] space-y-5">
           <div className="text-center">
-            <div className="mx-auto inline-flex items-center gap-1.5 rounded-full border border-signal/30 bg-signal/10 px-3 py-1 font-mono text-[10.5px] font-semibold tracking-wider text-signal uppercase">
+            <div className="liquid-glass-pill mx-auto inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 font-mono text-[10.5px] font-semibold tracking-wider text-signal uppercase">
               <ShieldCheck className="h-3.5 w-3.5" />
               <span>Command Officer Access</span>
             </div>
-            <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-paper">
-              {mode === 'issue' ? 'Issue 12-Keyword Key PDF' : 'Command Officer Sign-In'}
+            <h1 className="mt-3.5 font-display text-3xl font-bold tracking-tight text-paper sm:text-[2.1rem]">
+              {mode === 'signup' ? 'First-Time Sign Up' : 'Command Officer Login'}
             </h1>
             <p className="mt-1.5 text-sm text-mist">
-              {mode === 'issue'
-                ? 'Enter your name and PDF password to generate 12 recovery keywords and download your encrypted Key Card.'
+              {mode === 'signup'
+                ? 'Register your name and PDF password to issue 12 keywords and download your encrypted Key Card.'
                 : 'Enter your registered name and any 5 randomly requested keywords from your password-protected PDF.'}
             </p>
           </div>
 
           <section
-            aria-label={mode === 'issue' ? 'Issue Officer Key PDF' : 'Officer 5-Word Challenge Login'}
-            className="rounded-3xl border border-line bg-panel/90 p-6 shadow-[0_24px_60px_rgba(0,0,0,0.28)] backdrop-blur-2xl sm:p-7"
+            aria-label={mode === 'signup' ? 'First-Time Officer Sign Up' : 'Officer 5-Word Login'}
+            className="liquid-glass-card p-6 sm:p-7"
           >
-            {/* Clean Two-Step Mode Bar */}
-            <div className="mb-5 grid grid-cols-2 gap-1.5 rounded-xl border border-line bg-deep p-1 text-xs">
+            {/* Sliding Liquid Segmented Switcher */}
+            <div
+              role="tablist"
+              aria-label="Portal Mode"
+              className="liquid-glass-well relative mb-6 grid grid-cols-2 rounded-2xl p-1 text-xs"
+            >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-0.25rem)] rounded-xl bg-signal shadow-[0_6px_18px_color-mix(in_srgb,var(--color-signal)_42%,transparent)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                style={{
+                  transform: mode === 'login' ? 'translateX(0%)' : 'translateX(100%)',
+                }}
+              />
               <button
                 type="button"
+                role="tab"
+                aria-selected={mode === 'login'}
                 onClick={() => {
                   setMode('login');
                   setError(null);
                 }}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 font-semibold transition ${
-                  mode === 'login' ? 'bg-signal text-white' : 'text-mist hover:text-paper'
+                className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 font-semibold transition-colors ${
+                  mode === 'login' ? 'text-white' : 'text-mist hover:text-paper'
                 }`}
               >
                 <KeyRound className="h-3.5 w-3.5" />
-                <span>Officer Sign-In</span>
+                <span>Officer Login</span>
               </button>
               <button
                 type="button"
+                role="tab"
+                aria-selected={mode === 'signup'}
                 onClick={() => {
-                  setMode('issue');
+                  setMode('signup');
                   setError(null);
                 }}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 font-semibold transition ${
-                  mode === 'issue' ? 'bg-signal text-white' : 'text-mist hover:text-paper'
+                className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 font-semibold transition-colors ${
+                  mode === 'signup' ? 'text-white' : 'text-mist hover:text-paper'
                 }`}
               >
-                <FileKey2 className="h-3.5 w-3.5" />
-                <span>New Key PDF</span>
+                <UserPlus className="h-3.5 w-3.5" />
+                <span>First-Time Sign Up</span>
               </button>
             </div>
 
-            {mode === 'issue' ? (
+            {mode === 'signup' ? (
               !issuedData ? (
                 <form onSubmit={(e) => void handleGenerateKeywordsAndEnroll(e)} className="space-y-4">
                   <div>
                     <label
-                      htmlFor="issue-officer-name"
+                      htmlFor="signup-officer-name"
                       className="block text-[11px] font-semibold tracking-wider text-mist uppercase"
                     >
                       Command Officer Name
                     </label>
-                    <div className="relative mt-1.5">
+                    <div className="liquid-glass-well relative mt-1.5 rounded-2xl">
                       <User
                         aria-hidden="true"
                         className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-dusk"
                       />
                       <input
-                        id="issue-officer-name"
+                        id="signup-officer-name"
                         type="text"
                         autoFocus
-                        value={issueName}
-                        onChange={(e) => setIssueName(e.target.value)}
+                        value={signupName}
+                        onChange={(e) => setSignupName(e.target.value)}
                         placeholder="e.g. Bhaskar Rao"
-                        className="w-full rounded-xl border border-line bg-deep py-2.5 pr-3.5 pl-10 text-sm text-paper placeholder:text-dusk focus:border-signal focus:outline-none"
+                        className="w-full rounded-2xl border-0 bg-transparent py-2.5 pr-3.5 pl-10 text-sm text-paper placeholder:text-dusk focus:outline-none"
                       />
                     </div>
                   </div>
 
                   <div>
                     <label
-                      htmlFor="issue-pdf-password"
+                      htmlFor="signup-pdf-password"
                       className="block text-[11px] font-semibold tracking-wider text-mist uppercase"
                     >
                       Set PDF Password
                     </label>
-                    <div className="relative mt-1.5">
+                    <div className="liquid-glass-well relative mt-1.5 rounded-2xl">
                       <Lock
                         aria-hidden="true"
                         className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-dusk"
                       />
                       <input
-                        id="issue-pdf-password"
+                        id="signup-pdf-password"
                         type={showPdfPwd ? 'text' : 'password'}
                         value={pdfPassword}
                         onChange={(e) => setPdfPassword(e.target.value)}
                         placeholder="Password to lock downloaded PDF"
-                        className="w-full rounded-xl border border-line bg-deep py-2.5 pr-10 pl-10 text-sm text-paper placeholder:text-dusk focus:border-signal focus:outline-none"
+                        className="w-full rounded-2xl border-0 bg-transparent py-2.5 pr-10 pl-10 text-sm text-paper placeholder:text-dusk focus:outline-none"
                       />
                       <button
                         type="button"
@@ -299,7 +320,7 @@ export function LoginScreen({
                   {error && (
                     <p
                       role="alert"
-                      className="rounded-xl border border-lost/40 bg-lost/12 px-3.5 py-2.5 text-xs font-medium text-lost-t"
+                      className="rounded-2xl border border-lost/40 bg-lost/12 px-3.5 py-2.5 text-xs font-medium text-lost-t backdrop-blur-md"
                     >
                       {error}
                     </p>
@@ -308,7 +329,7 @@ export function LoginScreen({
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-signal px-5 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_color-mix(in_srgb,var(--color-signal)_35%,transparent)] transition hover:opacity-95 disabled:opacity-60"
+                    className="liquid-cta-btn flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-semibold text-white disabled:opacity-60"
                   >
                     <span>{submitting ? 'Generating 12 Keywords...' : 'Generate 12 Keywords'}</span>
                     <ArrowRight className="h-4 w-4" />
@@ -316,7 +337,7 @@ export function LoginScreen({
                 </form>
               ) : (
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between gap-2 rounded-xl border border-none/35 bg-none/10 px-3.5 py-2.5 text-xs">
+                  <div className="liquid-glass-well flex items-center justify-between gap-2 rounded-2xl border-none/30 px-3.5 py-2.5 text-xs">
                     <div>
                       <p className="font-semibold text-paper">
                         Key Card Ready · {issuedData.record.displayName}
@@ -332,7 +353,7 @@ export function LoginScreen({
                     {issuedData.keywords.map((kw, idx) => (
                       <div
                         key={idx}
-                        className="flex items-center gap-1.5 rounded-xl border border-line bg-deep px-2.5 py-2"
+                        className="liquid-glass-well flex items-center gap-1.5 rounded-xl px-2.5 py-2"
                       >
                         <span className="font-mono text-[10px] font-semibold text-signal">
                           #{idx + 1}
@@ -347,7 +368,7 @@ export function LoginScreen({
                   <button
                     type="button"
                     onClick={handleDownloadPdf}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-signal px-5 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_color-mix(in_srgb,var(--color-signal)_35%,transparent)] transition hover:opacity-95"
+                    className="liquid-cta-btn flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-semibold text-white"
                   >
                     <Download className="h-4 w-4" />
                     <span>
@@ -364,16 +385,16 @@ export function LoginScreen({
                         setIssuedData(null);
                         setPdfPassword('');
                       }}
-                      className="font-medium text-mist hover:text-paper"
+                      className="font-medium text-mist transition hover:text-paper"
                     >
-                      Generate for another officer
+                      Register another officer
                     </button>
                     <button
                       type="button"
-                      onClick={handleProceedToSignIn}
+                      onClick={handleProceedToLogin}
                       className="inline-flex items-center gap-1 font-semibold text-signal hover:underline"
                     >
-                      <span>Proceed to Sign-In</span>
+                      <span>Proceed to Login</span>
                       <ArrowRight className="h-3.5 w-3.5" />
                     </button>
                   </div>
@@ -390,12 +411,16 @@ export function LoginScreen({
                       Command Officer Name
                     </label>
                     {registeredList.length > 0 && (
-                      <span className="font-mono text-[10px] text-mist">
+                      <span
+                        className={`font-mono text-[10px] font-semibold ${
+                          matchedOfficer ? 'text-none-t' : 'text-mist'
+                        }`}
+                      >
                         {matchedOfficer ? 'Vault Found' : `${registeredList.length} registered`}
                       </span>
                     )}
                   </div>
-                  <div className="relative mt-1.5">
+                  <div className="liquid-glass-well relative mt-1.5 rounded-2xl">
                     <User
                       aria-hidden="true"
                       className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-dusk"
@@ -407,13 +432,13 @@ export function LoginScreen({
                       value={loginName}
                       onChange={(e) => setLoginName(e.target.value)}
                       placeholder="Enter your registered name"
-                      className="w-full rounded-xl border border-line bg-deep py-2.5 pr-3.5 pl-10 text-sm text-paper placeholder:text-dusk focus:border-signal focus:outline-none"
+                      className="w-full rounded-2xl border-0 bg-transparent py-2.5 pr-3.5 pl-10 text-sm text-paper placeholder:text-dusk focus:outline-none"
                     />
                   </div>
                 </div>
 
                 {/* 5 Randomly Selected Positions from the 12-Keyword PDF */}
-                <div className="space-y-2.5 rounded-2xl border border-line bg-deep/75 p-3.5">
+                <div className="liquid-glass-well space-y-2.5 rounded-2xl p-3.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[11px] font-semibold tracking-wider text-paper uppercase">
                       Enter 5 Keywords From Your PDF
@@ -422,7 +447,7 @@ export function LoginScreen({
                       <button
                         type="button"
                         onClick={() => setShowChallengeWords((s) => !s)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-line bg-panel px-2 py-1 text-[10.5px] font-medium text-mist hover:text-paper"
+                        className="liquid-glass-pill inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10.5px] font-medium text-mist transition hover:text-paper"
                       >
                         {showChallengeWords ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
                         <span>{showChallengeWords ? 'Hide' : 'Show'}</span>
@@ -431,7 +456,7 @@ export function LoginScreen({
                         type="button"
                         onClick={handleRedraw5Positions}
                         title="Draw 5 new random word positions"
-                        className="inline-flex items-center gap-1 rounded-lg border border-line bg-panel px-2 py-1 text-[10.5px] font-medium text-mist hover:text-paper"
+                        className="liquid-glass-pill inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10.5px] font-medium text-mist transition hover:text-paper"
                       >
                         <RefreshCw className="h-3 w-3" />
                         <span>New 5</span>
@@ -443,7 +468,7 @@ export function LoginScreen({
                     {challengeIndices.map((idx) => (
                       <label
                         key={idx}
-                        className="flex items-center gap-2 rounded-xl border border-line bg-panel px-3 py-2 focus-within:border-signal"
+                        className="liquid-glass-well flex items-center gap-2 rounded-xl px-3 py-2"
                       >
                         <span className="shrink-0 font-mono text-[11px] font-bold text-signal">
                           Word #{idx + 1}
@@ -468,7 +493,7 @@ export function LoginScreen({
                 {error && (
                   <p
                     role="alert"
-                    className="rounded-xl border border-lost/40 bg-lost/12 px-3.5 py-2.5 text-xs font-medium text-lost-t"
+                    className="rounded-2xl border border-lost/40 bg-lost/12 px-3.5 py-2.5 text-xs font-medium text-lost-t backdrop-blur-md"
                   >
                     {error}
                   </p>
@@ -477,9 +502,9 @@ export function LoginScreen({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-signal px-5 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_color-mix(in_srgb,var(--color-signal)_35%,transparent)] transition hover:opacity-95 disabled:opacity-60"
+                  className="liquid-cta-btn flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-semibold text-white disabled:opacity-60"
                 >
-                  <span>{submitting ? 'Verifying 5 Keywords...' : 'Verify & Sign In'}</span>
+                  <span>{submitting ? 'Verifying 5 Keywords...' : 'Verify & Login'}</span>
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </form>

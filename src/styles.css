@@ -302,11 +302,16 @@ input[type='range'].dial { appearance: none; width: 100%; height: 28px; backgrou
   line-height: 1.35;
 }
 
-.trinetra-command-shell input:not([type='range']):not([type='checkbox']),
+.trinetra-command-shell input:not([type='range']):not([type='checkbox']):not(.liquid-input),
 .trinetra-command-shell textarea {
   background-color: var(--color-deep);
   color: var(--color-paper);
   border-color: var(--color-line);
+}
+
+.liquid-glass-well input {
+  background-color: transparent !important;
+  border-color: transparent !important;
 }
 
 .trinetra-command-shell input:focus,
@@ -328,4 +333,159 @@ input[type='range'].dial { appearance: none; width: 100%; height: 28px; backgrou
   background: var(--glass-solid);
   color: var(--color-paper);
   border: 1px solid var(--color-line);
+}
+
+/* ============================================================================
+   TriNetra Liquid Morphism (Liquid Glass) — Officer Login & Sign-Up Portal
+   ============================================================================ */
+@keyframes liquid-morph-a {
+  0%, 100% {
+    transform: translate3d(-12%, -8%, 0) scale(1);
+    border-radius: 58% 42% 48% 52% / 44% 56% 44% 56%;
+  }
+  50% {
+    transform: translate3d(8%, 6%, 0) scale(1.1);
+    border-radius: 42% 58% 36% 64% / 58% 40% 60% 42%;
+  }
+}
+
+@keyframes liquid-morph-b {
+  0%, 100% {
+    transform: translate3d(10%, 10%, 0) scale(1);
+    border-radius: 46% 54% 62% 38% / 52% 42% 58% 48%;
+  }
+  50% {
+    transform: translate3d(-10%, -6%, 0) scale(1.12);
+    border-radius: 62% 38% 44% 56% / 40% 60% 40% 60%;
+  }
+}
+
+.liquid-orb-a {
+  animation: liquid-morph-a 16s ease-in-out infinite;
+}
+
+.liquid-orb-b {
+  animation: liquid-morph-b 20s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liquid-orb-a, .liquid-orb-b { animation: none; }
+}
+
+.liquid-glass-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 30px;
+  background: linear-gradient(
+    145deg,
+    rgb(255 255 255 / 0.11) 0%,
+    rgb(255 255 255 / 0.04) 55%,
+    rgb(72 168 255 / 0.06) 100%
+  );
+  border: 1px solid rgb(255 255 255 / 0.18);
+  backdrop-filter: blur(42px) saturate(185%);
+  -webkit-backdrop-filter: blur(42px) saturate(185%);
+  box-shadow:
+    inset 0 1.5px 0 rgb(255 255 255 / 0.34),
+    inset 0 -1px 0 rgb(255 255 255 / 0.08),
+    0 32px 72px -18px rgb(0 4 12 / 0.65);
+}
+
+.liquid-glass-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 12% auto 12%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.65), transparent);
+  pointer-events: none;
+}
+
+[data-theme='light'] .liquid-glass-card {
+  background: linear-gradient(
+    145deg,
+    rgb(255 255 255 / 0.72) 0%,
+    rgb(245 249 255 / 0.48) 55%,
+    rgb(225 239 255 / 0.56) 100%
+  );
+  border: 1px solid rgb(255 255 255 / 0.85);
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.95),
+    inset 0 -1px 0 rgb(15 23 42 / 0.06),
+    0 28px 64px -16px rgb(15 35 72 / 0.16);
+}
+
+.liquid-glass-well {
+  background: rgb(255 255 255 / 0.055);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  box-shadow:
+    inset 0 1px 2px rgb(0 0 0 / 0.24),
+    inset 0 1px 0 rgb(255 255 255 / 0.06);
+  transition: border-color 0.22s, box-shadow 0.22s, background-color 0.22s;
+}
+
+.liquid-glass-well:focus-within {
+  border-color: var(--color-signal);
+  background: rgb(255 255 255 / 0.09);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--color-signal) 22%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 0.16);
+}
+
+[data-theme='light'] .liquid-glass-well {
+  background: rgb(255 255 255 / 0.58);
+  border: 1px solid rgb(15 23 42 / 0.1);
+  box-shadow:
+    inset 0 1.5px 3px rgb(15 23 42 / 0.05),
+    0 1px 0 rgb(255 255 255 / 0.85);
+}
+
+[data-theme='light'] .liquid-glass-well:focus-within {
+  background: rgb(255 255 255 / 0.88);
+  border-color: var(--color-signal);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--color-signal) 18%, transparent),
+    0 4px 14px rgb(0 113 227 / 0.08);
+}
+
+.liquid-glass-pill {
+  background: rgb(255 255 255 / 0.08);
+  border: 1px solid rgb(255 255 255 / 0.16);
+  backdrop-filter: blur(20px) saturate(165%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
+}
+
+[data-theme='light'] .liquid-glass-pill {
+  background: rgb(255 255 255 / 0.62);
+  border: 1px solid rgb(255 255 255 / 0.9);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    0 4px 14px rgb(15 35 72 / 0.07);
+}
+
+.liquid-cta-btn {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    135deg,
+    var(--color-signal) 0%,
+    color-mix(in srgb, var(--color-signal) 78%, #2563eb) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.42),
+    0 12px 28px -6px color-mix(in srgb, var(--color-signal) 48%, transparent);
+  transition: transform 0.18s var(--ease-out-soft), box-shadow 0.22s, filter 0.22s;
+}
+
+.liquid-cta-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.55),
+    0 16px 34px -6px color-mix(in srgb, var(--color-signal) 58%, transparent);
+}
+
+.liquid-cta-btn:active:not(:disabled) {
+  transform: scale(0.985);
 }

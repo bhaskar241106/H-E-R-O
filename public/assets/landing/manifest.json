@@ -1,0 +1,193 @@
+{
+  "note": "kind: real = published data product; derived = computed from real data; illustrative = not evidence of any real event",
+  "assets": [
+    {
+      "name": "Blue Marble Next Generation, day side",
+      "kind": "real",
+      "source": "NASA GIBS",
+      "licence": "NASA open data. Credit NASA EOSDIS GIBS.",
+      "paths": [
+        "assets/landing/earth/day-8192.webp",
+        "assets/landing/earth/day-4096.webp"
+      ],
+      "retrieved": "2026-12-22",
+      "intendedUse": "Globe in the opening, approach and final scenes"
+    },
+    {
+      "name": "Black Marble, city lights",
+      "kind": "real",
+      "source": "NASA GIBS",
+      "licence": "NASA open data. Credit NASA EOSDIS GIBS.",
+      "paths": [
+        "assets/landing/earth/night-4096.webp"
+      ],
+      "retrieved": "2026-12-22",
+      "intendedUse": "Night side of the globe"
+    },
+    {
+      "name": "Cloud layer",
+      "kind": "illustrative",
+      "source": "\"Earth\" by AirStudios (sebbe613), https://sketchfab.com/3d-models/earth-5f9c35be31a047928eace8b415a8ee3a, taken from the supplied OrbitGuard project",
+      "licence": "CC BY 4.0",
+      "paths": [
+        "assets/landing/earth/clouds-4096.webp"
+      ],
+      "retrieved": "2026-12-22",
+      "intendedUse": "Decorative clouds. Not the weather on any date"
+    },
+    {
+      "name": "Storm Daniel, 10 September 2023",
+      "kind": "real",
+      "source": "MODIS Terra corrected reflectance, NASA GIBS",
+      "licence": "NASA open data. Credit NASA EOSDIS GIBS.",
+      "paths": [
+        "assets/landing/earth/region-storm.webp"
+      ],
+      "retrieved": "2026-12-22",
+      "intendedUse": "Storm over the Libyan coast in the Locate scene"
+    },
+    {
+      "name": "Regional base map",
+      "kind": "real",
+      "source": "NASA GIBS",
+      "licence": "NASA open data. Credit NASA EOSDIS GIBS.",
+      "paths": [
+        "assets/landing/earth/region-clear.webp"
+      ],
+      "retrieved": "2026-12-22",
+      "intendedUse": "Approach to the coast"
+    },
+    {
+      "name": "Derna before the flood",
+      "kind": "real",
+      "source": "Sentinel-2B L2A, 7 Sep 2023, scene S2B_34SFB_20230907_0_L2A, AWS Earth Search",
+      "licence": "Copernicus Sentinel data terms: free, full and open. Credit \"Contains modified Copernicus Sentinel data 2023\".",
+      "paths": [
+        "assets/landing/imagery/before-l3.webp",
+        "assets/landing/imagery/before-l2.webp"
+      ],
+      "retrieved": "2026-12-22",
+      "intendedUse": "Before image, digital twin ground"
+    },
+    {
+      "name": "Derna after the flood",
+      "kind": "real",
+      "source": "Sentinel-2A L2A, 22 Sep 2023, scene S2A_34SFB_20230922_0_L2A, AWS Earth Search",
+      "licence": "Copernicus Sentinel data terms: free, full and open. Credit \"Contains modified Copernicus Sentinel data 2023\".",
+      "paths": [
+        "assets/landing/imagery/after-l3.webp",
+        "assets/landing/imagery/after-l2.webp"
+      ],
+      "retrieved": "2026-12-22",
+      "intendedUse": "After image, pipeline sheets"
+    },
+    {
+      "name": "Damage grades, flood extent, road damage, dams",
+      "kind": "real",
+      "source": "Copernicus EMS Rapid Mapping EMSR696, AOI 01, grading product version 1, from Pléiades imagery of 13 Sep 2023",
+      "licence": "Copernicus EMS: free and open with attribution to \"Copernicus Emergency Management Service (© European Union), EMSR696\".",
+      "paths": [
+        "assets/landing/geospatial/flood-extent.webp",
+        "assets/landing/geospatial/scenario-layers.json",
+        "assets/landing/geospatial/buildings.bin",
+        "assets/landing/geospatial/stack-footprints.webp",
+        "assets/landing/geospatial/stack-zones.webp"
+      ],
+      "retrieved": "2026-12-22",
+      "intendedUse": "Building colours, flood layer, priority cells"
+    },
+    {
+      "name": "Building footprints and roads",
+      "kind": "derived",
+      "source": "OpenStreetMap via Overpass API, extract of 22 Dec 2026",
+      "licence": "Open Database License (ODbL) 1.0. Credit \"© OpenStreetMap contributors\".",
+      "paths": [
+        "assets/landing/geospatial/buildings.bin",
+        "assets/landing/geospatial/roads.bin",
+        "assets/landing/geospatial/scenario-layers.json"
+      ],
+      "retrieved": "2026-12-22",
+      "intendedUse": "Extruded buildings, road layer, route calculation. Most heights are estimates"
+    },
+    {
+      "name": "Elevation",
+      "kind": "real",
+      "source": "AWS Terrain Tiles (Mapzen, terrarium encoding)",
+      "licence": "Open data, attribution to the listed providers (https://github.com/tilezen/joerd/blob/master/docs/attribution.md)",
+      "paths": [
+        "assets/landing/geospatial/dem-l3.bin",
+        "assets/landing/geospatial/dem-l2.bin"
+      ],
+      "retrieved": "2026-12-22",
+      "intendedUse": "Terrain relief, drawn at 1.6 times real height"
+    },
+    {
+      "name": "Country outlines",
+      "kind": "real",
+      "source": "Natural Earth 1:50m via world-atlas",
+      "licence": "Public domain",
+      "paths": [
+        "assets/landing/geospatial/borders.json"
+      ],
+      "retrieved": "2026-12-22",
+      "intendedUse": "Libya outline"
+    },
+    {
+      "name": "Survey satellite",
+      "kind": "illustrative",
+      "source": "\"Simple Satellite Low Poly Free\" by DjalalxJay, https://sketchfab.com/3d-models/simple-satellite-low-poly-free-f23b484cda664f1cb91b4f62ea5ef8bf, taken from the supplied OrbitGuard project",
+      "licence": "CC BY 4.0",
+      "paths": [
+        "assets/landing/models/satellite.glb"
+      ],
+      "retrieved": "2026-12-22",
+      "intendedUse": "Orbit visualisation. Not a model of Sentinel-2"
+    },
+    {
+      "name": "Damaged building",
+      "kind": "illustrative",
+      "source": "Supplied file: war-damaged-building-2",
+      "licence": "NOT CONFIRMED. The archive holds no author or licence. Confirm before publishing.",
+      "paths": [
+        "assets/landing/models/damaged-building.glb"
+      ],
+      "retrieved": "2026-12-22",
+      "intendedUse": "Evidence Fusion scene. Not a building in Derna"
+    },
+    {
+      "name": "Survey drone",
+      "kind": "illustrative",
+      "source": "Supplied file: animated-drone",
+      "licence": "NOT CONFIRMED. The archive holds no author or licence. Confirm before publishing.",
+      "paths": [
+        "assets/landing/models/drone.glb"
+      ],
+      "retrieved": "2026-12-22",
+      "intendedUse": "Evidence Fusion scene"
+    },
+    {
+      "name": "Scene stills",
+      "kind": "derived",
+      "source": "Captured from this page",
+      "licence": "Same as the layers shown in each still",
+      "paths": [
+        "assets/landing/posters/*.webp",
+        "assets/landing/branding/og.jpg"
+      ],
+      "retrieved": "2026-12-22",
+      "intendedUse": "Loading frame, fallback without WebGL, share image"
+    },
+    {
+      "name": "Sentry mark",
+      "kind": "original",
+      "source": "Original S drawn for this project in the style of a reference supplied by the owner",
+      "licence": "Project owned",
+      "paths": [
+        "assets/landing/branding/icon.svg",
+        "assets/landing/branding/mark.svg"
+      ],
+      "retrieved": "2026-12-22",
+      "intendedUse": "Logo and favicon"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # TriNetra — Seismic GIS Hero & Command Centre
 
-**TriNetra** combines an interactive, scroll-driven 3D Earth & GIS storytelling hero for recent **India earthquake scenarios** with the full **TriNetra Command Centre** geospatial operations workspace (`#command-centre`) — with direct operator entry, dark/light theme synchronization, and live telemetry feeds.
+**TriNetra** combines an interactive, scroll-driven 3D Earth & GIS storytelling hero for recent **India earthquake scenarios** with the **TriNetra Command Centre** geospatial operations workspace (`#command-centre`) — gated by a Password-Protected 12-Keyword PDF Officer Login & Sign-Up portal with dark/light Liquid Glass UI and live telemetry feeds.
 
 ---
 
@@ -14,21 +14,24 @@ Built with React, React Three Fiber (`three`), GSAP ScrollTrigger, and Lenis:
 - **Pre/Post Seismic GIS Terrain & Structural Exposure Twin** (`src/scene/`): Before/after GIS terrain comparison, structural footprints, seismic hazard zones, and emergency hospital routing along OpenStreetMap corridors.
 - **No WebGL / Reduced-Motion Fallbacks**: `/?nogl` and `/?still` routes render accessible static and reduced-motion experiences.
 
-### 2. TriNetra Command Centre (`/#command-centre`)
-Integrated directly inside the application (`src/command-centre/`) with zero login gate blocking exploration:
-- **12 Operational Modules** (`src/command-centre/navigation/routes.ts`):
-  1. `Overview` (`overview`) — Live situation KPI cards, statewide/regional MapLibre canvas, geography inspector, alerts, incidents, and disaster events.
-  2. `Live Situation Map` (`live-map`) — Interactive MapLibre GL JS & Leaflet situational map with real-time Open-Meteo telemetry and timeframe filtering.
-  3. `Geographical Intelligence` (`geographical-intelligence`) — District, Mandal, and Village navigation, boundary overlays, and operational alert zone management.
-  4. `Evidence Inspection` (`evidence-reports`) — Evidence gallery, media inspection, provenance metadata, and integrity workflows.
-  5. `Analytics & Reports` (`analytics`) — Breakdown charts, time trends, CSV export, and printable situation reports.
-  6. `Dam Break & Inundation` (`dam-break`) — Reservoir breach modeling, wave timing, and downstream settlement evacuation analysis.
-  7. `Flash Flood Intelligence` (`flash-flood`) — Catchment evaluation combining precipitation, soil moisture, and DEM slope.
-  8. `Heatwave & Thermal Stress` (`heatwave`) — 28-district baseline combined with live Open-Meteo temperature, humidity, and derived Heat Index.
-  9. `Rainfall & Inundation EWS` (`rainfall-ews`) — Live RainViewer radar playback and forecast threshold monitoring.
-  10. `Urban Flood Nowcasting` (`urban-flood`) — Road drainage bottleneck evaluation and verified OSM hospital overlays.
-  11. `Landslide Risk Monitor` (`landslide`) — Slope susceptibility telemetry across hill ghats and seismic corridors.
-  12. `Disaster Intelligence` (`disaster-intelligence`) — GIS Layer Map (`TrinetraMap`), OSM structural exposure counts, and 500 m priority grid cells.
+### 2. Command Officer Login & First-Time Sign Up (`/#command-centre`)
+Built with a **Warm Basalt (Dark) & Alabaster (Light) Liquid Glass** interface (`src/command-centre/components/LoginScreen.tsx`, `src/command-centre/utils/officerKeyPdf.ts`):
+- **First-Time Sign Up**: Enter an officer name and PDF password to issue **12 WebCrypto-randomized keywords** and download an encrypted PDF Key Card (`jsPDF`, `userPassword`). Only per-word **SHA-256** hashes are stored locally.
+- **Officer Login**: Enter the registered officer name and match **5 randomly selected keyword positions** from the password-protected PDF to unlock the Command Centre.
+
+### 3. TriNetra Command Centre (`#command-centre`)
+- **10 Operational Modules** (`src/command-centre/navigation/routes.ts`):
+  1. `Overview` (`overview`) — Live India/AP situation map (`StatewideMap`), KPI cards, alerts, geography inspector, incidents, and USGS seismic events.
+  2. `Geographical Intelligence` (`geographical-intelligence`) — District, Mandal, and Village navigation, boundary overlays, spatial radius queries, and operational alert zone management.
+  3. `Evidence Inspection` (`evidence-reports`) — Evidence ledger, live USGS seismic records, provenance metadata, and verification history.
+  4. `Analytics & Reports` (`analytics`) — Breakdown charts, time trends, CSV export, and printable situation reports.
+  5. `Dam Break & Inundation` (`dam-break`) — Reservoir breach modeling, GloFAS river discharge, and downstream settlement evacuation analysis.
+  6. `Flash Flood Intelligence` (`flash-flood`) — Catchment evaluation combining Open-Meteo rainfall/soil moisture and AWS Terrarium DEM slope.
+  7. `Heatwave & Thermal Stress` (`heatwave`) — 28-district baseline combined with live Open-Meteo temperature, humidity, and derived Heat Index.
+  8. `Rainfall & Inundation EWS` (`rainfall-ews`) — Live RainViewer radar playback and forecast threshold monitoring.
+  9. `Urban Flood Nowcasting` (`urban-flood`) — Road drainage bottleneck evaluation and verified OSM hospital overlays.
+  10. `Landslide Risk Monitor` (`landslide`) — Slope susceptibility telemetry across hill ghats and seismic corridors.
+- **Live 24h Earthquake Alerts** (`src/command-centre/components/NotificationPanel.tsx`): Seeds past-24-hour USGS seismic detections, polls every 60 seconds, supports `India 24h` / `All 24h` filtering, and pushes native desktop browser alerts when enabled.
 
 ---
 
@@ -67,8 +70,8 @@ Open [http://localhost:5173/](http://localhost:5173/) (or the port printed by Vi
 
 ## Useful Routes & Parameters
 
-- `/#command-centre` — Opens the TriNetra Command Centre (`Overview`) directly.
-- `/#command-centre/<route>` — Deep link to any module (e.g., `/#command-centre/geographical-intelligence`, `/#command-centre/disaster-intelligence`).
+- `/#command-centre` — Opens the Officer Login / Sign-Up gate and unlocks the Command Centre (`Overview`).
+- `/#command-centre/<route>` — Deep link to any module (e.g., `/#command-centre/geographical-intelligence`, `/#command-centre/analytics`).
 - `/?scenario=assam` or `/?scenario=dharamsala` — Switch active India earthquake scenario in the Globe Story.
 - `/?nogl` — Non-WebGL fallback view.
 - `/?still` — Reduced-motion view.
@@ -88,7 +91,7 @@ cp .env.example .env.local
 | `VITE_RESQ_APP_URL` | *(empty)* | Optional external app origin; leave blank to use the built-in Command Centre |
 | `VITE_RESQ_ROUTE_COMMAND` | `/command-centre` | Command Centre route path when `VITE_RESQ_APP_URL` is set |
 | `VITE_RESQ_ROUTE_MAP` | `/geographical-intelligence` | Geospatial map route path when `VITE_RESQ_APP_URL` is set |
-| `VITE_RESQ_ROUTE_FUSION` | `/fusion` | Disaster Intelligence route path when `VITE_RESQ_APP_URL` is set |
+| `VITE_RESQ_ROUTE_FUSION` | `/analytics` | Analytics route path when `VITE_RESQ_APP_URL` is set |
 
 ---
 
@@ -107,7 +110,7 @@ src/
 │   └── scroll.ts               # Lenis + GSAP ScrollTrigger orchestration & hash mode switching
 ├── scene/                      # R3F 3D Globe, Terrain, Buildings, MapLayers & camera stage
 ├── ui/                         # Opening, Chrome, Story, Problem, Inspector & Fallback UI
-└── command-centre/             # Integrated Command Centre (12 modules, MapLibre/Leaflet, live USGS)
+└── command-centre/             # Integrated Command Centre (10 modules, Officer Key PDF auth, MapLibre/Leaflet, live USGS)
 packages/                       # Shared workspace libraries (@trinetra/api-client, shared-ui, etc.)
 public/
 ├── assets/landing/             # Assam & Dharamsala GIS elevation, imagery & vector layers

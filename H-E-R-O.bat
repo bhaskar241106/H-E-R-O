@@ -1,7 +1,7 @@
 @echo off
 setlocal EnableExtensions EnableDelayedExpansion
 cd /d "%~dp0"
-title TriNetra Control Center
+title H-E-R-O Control Center
 
 REM Enable Windows 10/11 ANSI Virtual Terminal Processing safely
 reg add "HKCU\Console" /v VirtualTerminalLevel /t REG_DWORD /d 1 /f >nul 2>&1
@@ -29,18 +29,18 @@ call :DETECT_STATUS
 cls
 echo.
 echo %C_CYAN%  ============================================================================%C_RESET%
-echo %C_GOLD%%C_BOLD%     _____     _ _   _      _               ____            _             _ %C_RESET%
-echo %C_GOLD%%C_BOLD%    ^|_   _^|_ __(_) \ ^| ^| ___^| ^|_ _ __ __ _ / ___^|___  _ __ ^| ^|_ _ __ ___ ^| ^|%C_RESET%
-echo %C_GOLD%%C_BOLD%      ^| ^|^| '__^| ^|  \^| ^|/ _ \ __^| '__/ _` ^| ^|   / _ \^| '_ \^| __^| '__/ _ \^| ^|%C_RESET%
-echo %C_GOLD%%C_BOLD%      ^| ^|^| ^|  ^| ^| ^|\  ^|  __/ ^|_^| ^| ^| (_^| ^| ^|__^| (_) ^| ^| ^| ^| ^|_^| ^| ^| (_) ^| ^|%C_RESET%
-echo %C_GOLD%%C_BOLD%      ^|_^|^|_^|  ^|_^|_^| \_/\___^|\__^|_^|  \__,_^|\____\___/^|_^| ^|_^|\__^|_^|  \___/^|_^|%C_RESET%
+echo %C_GOLD%%C_BOLD%        _   _          _____          ____            ___  %C_RESET%
+echo %C_GOLD%%C_BOLD%       ^| ^| ^| ^|        ^| ____^|        ^|  _ \          / _ \ %C_RESET%
+echo %C_GOLD%%C_BOLD%       ^| ^|_^| ^|  ____  ^|  _^|    ____  ^| ^|_^) ^|  ____  ^| ^| ^| ^|%C_RESET%
+echo %C_GOLD%%C_BOLD%       ^|  _  ^| ^|____^| ^| ^|___  ^|____^| ^|  _ ^<  ^|____^| ^| ^|_^| ^|%C_RESET%
+echo %C_GOLD%%C_BOLD%       ^|_^| ^|_^|        ^|_____^|        ^|_^| \_\         \___/ %C_RESET%
 echo.
-echo %C_DIM%     Seismic GIS Globe Hero  ^|  12-Keyword Encrypted PDF Auth  ^|  Command Centre%C_RESET%
+echo %C_DIM%     TriNetra Seismic GIS Globe Hero  ^|  12-Keyword PDF Auth  ^|  Command Centre%C_RESET%
 echo %C_CYAN%  ============================================================================%C_RESET%
 echo.
 echo   %C_WHITE%Workspace:%C_RESET% %C_DIM%%CD%%C_RESET%
 if defined ACTIVE_URL goto :PRINT_ONLINE
-echo   %C_WHITE%Server   :%C_RESET% %C_BG_RED% OFFLINE %C_RESET% %C_RED%No local TriNetra server listening on port %APP_PORT%/%ALT_PORT%%C_RESET%
+echo   %C_WHITE%Server   :%C_RESET% %C_BG_RED% OFFLINE %C_RESET% %C_RED%No local H-E-R-O server listening on port %APP_PORT%/%ALT_PORT%%C_RESET%
 goto :PRINT_OPTIONS
 
 :PRINT_ONLINE
@@ -49,8 +49,8 @@ echo   %C_WHITE%Server   :%C_RESET% %C_BG_GREEN% ONLINE %C_RESET%  %C_GREEN%%ACT
 :PRINT_OPTIONS
 echo.
 echo %C_CYAN%  ----------------------------------------------------------------------------%C_RESET%
-echo   %C_GOLD%[1]%C_RESET% %C_WHITE%Start All Processes%C_RESET%      %C_DIM%- Install missing deps ^& start TriNetra on :%APP_PORT%%C_RESET%
-echo   %C_RED%[2]%C_RESET% %C_WHITE%Kill All Processes%C_RESET%       %C_DIM%- Terminate TriNetra server processes ^(%APP_PORT%/%ALT_PORT%^)%C_RESET%
+echo   %C_GOLD%[1]%C_RESET% %C_WHITE%Start All Processes%C_RESET%      %C_DIM%- Install missing deps ^& start H-E-R-O on :%APP_PORT%%C_RESET%
+echo   %C_RED%[2]%C_RESET% %C_WHITE%Kill All Processes%C_RESET%       %C_DIM%- Terminate H-E-R-O server processes ^(%APP_PORT%/%ALT_PORT%^)%C_RESET%
 echo   %C_CYAN%[3]%C_RESET% %C_WHITE%Show in Browser%C_RESET%          %C_DIM%- Launch Globe Hero, Login, or Dharamsala view%C_RESET%
 echo   %C_MAGENTA%[4]%C_RESET% %C_WHITE%Restart All Processes%C_RESET%    %C_DIM%- Clean stop + fresh Vite start ^(--force^)%C_RESET%
 echo   %C_GREEN%[5]%C_RESET% %C_WHITE%Build ^& Typecheck%C_RESET%        %C_DIM%- Run tsc --noEmit and vite build into dist/%C_RESET%
@@ -88,7 +88,7 @@ exit /b 0
 REM ============================================================================
 :START_ALL
 echo.
-echo %C_CYAN%  [START]%C_RESET% Checking dependencies and local server status...
+echo %C_CYAN%  [START]%C_RESET% Checking dependencies and local H-E-R-O status...
 if not exist "node_modules\" (
     echo %C_GOLD%  [SETUP]%C_RESET% node_modules missing - running npm install...
     call npm install
@@ -101,13 +101,13 @@ if not exist "node_modules\" (
 
 call :DETECT_STATUS
 if defined ACTIVE_URL (
-    echo %C_GREEN%  [READY]%C_RESET% TriNetra server is already running at %C_WHITE%%ACTIVE_URL%%C_RESET%
+    echo %C_GREEN%  [READY]%C_RESET% H-E-R-O server is already running at %C_WHITE%%ACTIVE_URL%%C_RESET%
     ping -n 3 127.0.0.1 >nul
     goto MENU
 )
 
-echo %C_GOLD%  [BOOT]%C_RESET% Launching Vite Dev Server on port %APP_PORT%...
-start "TriNetra Vite Server" cmd /k "cd /d "%~dp0" && npx vite --port %APP_PORT% --force"
+echo %C_GOLD%  [BOOT]%C_RESET% Launching H-E-R-O Vite Dev Server on port %APP_PORT%...
+start "H-E-R-O Vite Server" cmd /k "cd /d "%~dp0" && npx vite --port %APP_PORT% --force"
 
 set /a WAIT_TRIES=0
 :WAIT_FOR_SERVER
@@ -115,13 +115,13 @@ set /a WAIT_TRIES+=1
 call :DETECT_STATUS
 if defined ACTIVE_URL (
     echo.
-    echo %C_BG_GREEN% SUCCESS %C_RESET% %C_GREEN%TriNetra is LIVE at %ACTIVE_URL%%C_RESET%
+    echo %C_BG_GREEN% SUCCESS %C_RESET% %C_GREEN%H-E-R-O is LIVE at %ACTIVE_URL%%C_RESET%
     ping -n 3 127.0.0.1 >nul
     goto MENU
 )
 if %WAIT_TRIES% GEQ 15 (
     echo.
-    echo %C_GOLD%  [WARN]%C_RESET% Server window started, still initializing. Check "TriNetra Vite Server".
+    echo %C_GOLD%  [WARN]%C_RESET% Server window started, still initializing. Check "H-E-R-O Vite Server".
     pause
     goto MENU
 )
@@ -132,7 +132,7 @@ goto WAIT_FOR_SERVER
 REM ============================================================================
 :KILL_ALL
 echo.
-echo %C_RED%  [KILL]%C_RESET% Scanning for running TriNetra processes...
+echo %C_RED%  [KILL]%C_RESET% Scanning for running H-E-R-O processes...
 set /a KILLED_COUNT=0
 
 for /f "tokens=2,5" %%a in ('netstat -ano 2^>nul ^| findstr "LISTENING"') do (
@@ -148,12 +148,12 @@ for /f "tokens=2,5" %%a in ('netstat -ano 2^>nul ^| findstr "LISTENING"') do (
     )
 )
 
-taskkill /F /FI "WINDOWTITLE eq TriNetra Vite Server*" /T >nul 2>&1
+taskkill /F /FI "WINDOWTITLE eq H-E-R-O Vite Server*" /T >nul 2>&1
 
 if %KILLED_COUNT% GTR 0 (
-    echo %C_GREEN%  [DONE]%C_RESET% Terminated %KILLED_COUNT% listening TriNetra process/es.
+    echo %C_GREEN%  [DONE]%C_RESET% Terminated %KILLED_COUNT% listening H-E-R-O process/es.
 ) else (
-    echo %C_GOLD%  [INFO]%C_RESET% No active TriNetra server processes were found on ports %APP_PORT%/%ALT_PORT%.
+    echo %C_GOLD%  [INFO]%C_RESET% No active H-E-R-O server processes were found on ports %APP_PORT%/%ALT_PORT%.
 )
 ping -n 3 127.0.0.1 >nul
 goto MENU
@@ -163,7 +163,7 @@ REM ============================================================================
 echo.
 call :DETECT_STATUS
 if not defined ACTIVE_URL (
-    echo %C_GOLD%  [INFO]%C_RESET% No running server detected. Starting TriNetra first...
+    echo %C_GOLD%  [INFO]%C_RESET% No running server detected. Starting H-E-R-O first...
     call :START_INLINE
     call :DETECT_STATUS
 )
@@ -202,7 +202,7 @@ ping -n 3 127.0.0.1 >nul
 goto MENU
 
 :START_INLINE
-start "TriNetra Vite Server" cmd /k "cd /d "%~dp0" && npx vite --port %APP_PORT%"
+start "H-E-R-O Vite Server" cmd /k "cd /d "%~dp0" && npx vite --port %APP_PORT%"
 for /L %%i in (1,1,12) do (
     call :DETECT_STATUS
     if defined ACTIVE_URL exit /b 0
@@ -213,13 +213,13 @@ exit /b 0
 REM ============================================================================
 :RESTART_ALL
 echo.
-echo %C_MAGENTA%  [RESTART]%C_RESET% Stopping existing processes and launching fresh server...
+echo %C_MAGENTA%  [RESTART]%C_RESET% Stopping existing processes and launching fresh H-E-R-O server...
 for /f "tokens=2,5" %%a in ('netstat -ano 2^>nul ^| findstr "LISTENING"') do (
     set "ADDR=%%a"
     if "!ADDR:~-5!"==":%APP_PORT%" taskkill /F /T /PID %%b >nul 2>&1
     if "!ADDR:~-5!"==":%ALT_PORT%" taskkill /F /T /PID %%b >nul 2>&1
 )
-taskkill /F /FI "WINDOWTITLE eq TriNetra Vite Server*" /T >nul 2>&1
+taskkill /F /FI "WINDOWTITLE eq H-E-R-O Vite Server*" /T >nul 2>&1
 ping -n 2 127.0.0.1 >nul
 goto START_ALL
 
@@ -242,6 +242,6 @@ goto MENU
 REM ============================================================================
 :EXIT_APP
 echo.
-echo %C_GOLD%  Goodbye from TriNetra Control Center.%C_RESET%
+echo %C_GOLD%  Goodbye from H-E-R-O Control Center.%C_RESET%
 ping -n 2 127.0.0.1 >nul
 exit /b 0

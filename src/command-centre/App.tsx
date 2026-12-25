@@ -589,8 +589,7 @@ function CommandCentreGate({
   const {
     status,
     signInWithPassword,
-    signInWithPhrase,
-    resetLocalVault,
+    enterTelemetrySession,
     requestPasswordReset,
   } = useAuth();
   const safeInitial = safeRoute(initialRoute);
@@ -599,8 +598,7 @@ function CommandCentreGate({
     return (
       <LoginScreen
         onSignInWithPassword={signInWithPassword}
-        onSignInWithPhrase={signInWithPhrase}
-        onResetLocalVault={resetLocalVault}
+        onEnterTelemetrySession={enterTelemetrySession}
         onRequestPasswordReset={requestPasswordReset}
         onBackToStory={onBackToStory}
       />

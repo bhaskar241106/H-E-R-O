@@ -5,7 +5,7 @@ import { EARTH_R, fx } from '../story/journey';
 import { lerp, smooth } from '../story/track';
 import { getUI, rt } from '../state';
 import type { Borders } from '../data/load';
-import { IS_VIJAYAWADA, SITE } from '../data/scenario';
+import { SITE } from '../data/scenario';
 import { EARTH_CENTER, GLOBE_QUAT, ll, shared, siteBasis } from './geo';
 import { filmT } from './Rig';
 
@@ -20,7 +20,7 @@ export function Globe({ maps, region }: { maps: readonly [Tex, Tex, Tex]; region
     uniforms: {
       uDay: { value: maps[0] }, uNight: { value: maps[1] }, uCloud: { value: maps[2] }, uClear: { value: blank() }, uStorm: { value: blank() },
       uSunL: { value: new THREE.Vector3() }, uCamL: { value: new THREE.Vector3() }, uClouds: { value: 1 }, uRegion: { value: 0 }, uStormMix: { value: 0 },
-      uRing: { value: 0 }, uRingKm: { value: 500 }, uSite: { value: siteBasis.U }, uE: { value: siteBasis.E }, uN: { value: siteBasis.N }, uRegOrigin: { value: new THREE.Vector2(IS_VIJAYAWADA ? SITE.lon - 6.0 : 16.645, IS_VIJAYAWADA ? SITE.lat + 6.0 : 38.765) }, uTime: shared.uTime, uFade: { value: 1 }, uDim: { value: 0 }, uLight: shared.uLight, uHazeColor: shared.uHazeColor,
+      uRing: { value: 0 }, uRingKm: { value: 500 }, uSite: { value: siteBasis.U }, uE: { value: siteBasis.E }, uN: { value: siteBasis.N }, uRegOrigin: { value: new THREE.Vector2(SITE.lon - 6.0, SITE.lat + 6.0) }, uTime: shared.uTime, uFade: { value: 1 }, uDim: { value: 0 }, uLight: shared.uLight, uHazeColor: shared.uHazeColor,
     },
     vertexShader: /* glsl */ `
       varying vec3 vN; varying vec2 vUv;
@@ -112,7 +112,7 @@ export function Globe({ maps, region }: { maps: readonly [Tex, Tex, Tex]; region
       const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
       const o = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); o.renderOrder = 2; return o;
     };
-    return [make(region[2].borders, '#9fc6ec'), make(region[2].libya, '#7cc4ff')];
+    return [make(region[2].borders, '#9fc6ec'), make(region[2].india, '#7cc4ff')];
   }, [region]);
 
   useEffect(() => { if (region) { mat.uniforms.uClear.value = region[0]; mat.uniforms.uStorm.value = region[1]; } }, [region, mat]);

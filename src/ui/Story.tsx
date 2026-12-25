@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { APP, GRADES, IS_VIJAYAWADA, SCENARIO } from '../data/scenario';
+import { APP, GRADES, IS_DHARAMSALA, SCENARIO } from '../data/scenario';
 import { CHAPTERS } from '../story/journey';
 import { goTo, goToTime } from '../story/scroll';
 import { rt, useUI } from '../state';
@@ -20,11 +20,11 @@ function Hero() {
   return (
     <section id="overview" aria-labelledby="h-hero">
       <Beat a={0} z={1.05} className="absolute inset-x-5 bottom-28 md:inset-x-auto md:bottom-[13vh] md:left-10 md:w-[min(46rem,52vw)] lg:left-16">
-        <p className="mb-5 text-[1.0625rem] font-medium text-accent">Multimodal disaster intelligence engine</p>
+        <p className="mb-5 text-[1.0625rem] font-medium text-accent">GIS-driven multimodal disaster intelligence</p>
         <h1 id="h-hero" className="d1">When disaster strikes, every second matters.</h1>
-        <p className="lede mt-6 max-w-[34rem]">Transforming satellite imagery, field intelligence and geospatial evidence into actionable disaster assessment.</p>
+        <p className="lede mt-6 max-w-[34rem]">Transforming GIS layers, seismic hazard models and field intelligence into actionable disaster assessment.</p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <button type="button" className="btn btn-solid" onClick={() => goTo('locate', { glide: 5 })}>Explore the Intelligence</button>
+          <button type="button" className="btn btn-solid" onClick={() => goTo('locate', { glide: 1.8 })}>Explore the Intelligence</button>
           <Go href={APP.command} arrow>Enter Command Centre</Go>
         </div>
       </Beat>
@@ -37,12 +37,12 @@ function Hero() {
 }
 
 function Locate() {
-  const rows: [string, string][] = [['Scenario', `${SCENARIO.name}, ${SCENARIO.eventDate}`], ['Position', SCENARIO.positionLabel], ['Activation', SCENARIO.activation], ['Imagery', SCENARIO.imageryLabel], ['Damage grading', `${SCENARIO.graded.sensor}, ${SCENARIO.graded.when}`]];
+  const rows: [string, string][] = [['Scenario', `${SCENARIO.name}, ${SCENARIO.eventDate}`], ['Epicentre', SCENARIO.positionLabel], ['Feed', SCENARIO.activation], ['GIS layers', SCENARIO.imageryLabel], ['Assessment', `${SCENARIO.graded.sensor}, ${SCENARIO.graded.when}`]];
   return (
     <section id="locate" aria-labelledby="h-locate">
       <Beat a={1.4} z={3.4} className={COL}>
-        <h2 id="h-locate" className="d2">{IS_VIJAYAWADA ? 'Monsoon deluge hits Vijayawada, Andhra Pradesh.' : 'Storm Daniel reaches Derna, Libya.'}</h2>
-        <p className="lede mt-5">{IS_VIJAYAWADA ? 'On 1 September 2024 extreme rainfall overwhelmed the Budameru rivulet and Krishna River, seen here from orbit that day. Floodwaters swept across northern Vijayawada.' : 'On 10 September 2023 the storm crossed the coast, seen here from orbit that day. Two dams above the city failed, and the flood ran through its centre to the sea.'}</p>
+        <h2 id="h-locate" className="d2">{IS_DHARAMSALA ? 'M 5.0 earthquake shakes Dharamsala, Himachal Pradesh.' : 'M 5.5 earthquake strikes northern Assam, India.'}</h2>
+        <p className="lede mt-5">{IS_DHARAMSALA ? 'On 24 December 2026 a shallow 10 km earthquake struck 17 km NNE of Dharamsala along the Dhauladhar Himalayan front, shaking steep terraced settlements and hill roads.' : 'On 14 September 2025 a magnitude 5.5 earthquake struck near Udalguri at 29 km depth, sending strong shaking across the Brahmaputra valley and triggering an Orange USGS PAGER alert.'}</p>
         <dl className="sheet mt-7 hidden px-5 py-1 text-[0.9rem] sm:block">
           {rows.map(([k, v]) => <div key={k} className="flex justify-between gap-6 border-b border-line py-2.5 last:border-0"><dt className="text-dusk">{k}</dt><dd className="text-right font-medium tabular-nums">{v}</dd></div>)}
         </dl>
@@ -67,15 +67,15 @@ function Imagery() {
       <Beat a={3.75} z={5.5} y={0} className="pointer-events-none absolute inset-x-0 bottom-0 h-[58%]" inner="floor h-full"><i /></Beat>
       <div ref={l} className="pointer-events-none absolute left-0 top-28 opacity-0"><div className="sheet absolute right-5 w-max !rounded-[20px] px-4 py-2.5 text-right"><b className="block text-[0.9rem] font-semibold">Before event</b><span className="meta">{SCENARIO.before.sensor}<br />{SCENARIO.before.when}</span></div></div>
       <div ref={r} className="pointer-events-none absolute left-0 top-28 opacity-0"><div className="sheet absolute left-5 w-max !rounded-[20px] px-4 py-2.5"><b className="block text-[0.9rem] font-semibold">After event</b><span className="meta">{SCENARIO.after.sensor}<br />{SCENARIO.after.when}</span></div></div>
-      <div ref={line} role="slider" tabIndex={0} aria-label="Compare imagery before and after the flood" aria-valuemin={0} aria-valuemax={100} aria-valuenow={50} className="divider opacity-0"
+      <div ref={line} role="slider" tabIndex={0} aria-label="Compare GIS layers before and after the earthquake" aria-valuemin={0} aria-valuemax={100} aria-valuenow={50} className="divider opacity-0"
         onFocus={() => { if (rt.tRaw < 4.2 || rt.tRaw > 5.3) goToTime(4.75); }}
         onKeyDown={(e) => { const d = e.key === 'ArrowLeft' ? -0.08 : e.key === 'ArrowRight' ? 0.08 : 0; if (d) { e.preventDefault(); set((rt.wipeUser ?? rt.wipe) + d); } }}
         onPointerDown={(e) => { drag.current = true; e.currentTarget.setPointerCapture(e.pointerId); }} onPointerMove={(e) => { if (drag.current) set((e.clientX / innerWidth) * 2 - 1); }} onPointerUp={() => { drag.current = false; }} onPointerCancel={() => { drag.current = false; }}>
         <span className="absolute left-1/2 top-[46%] grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-[#1d1d1f] shadow-[0_6px_24px_rgb(0_0_0/0.45)]"><svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M7.5 5 3 10l4.5 5M12.5 5 17 10l-4.5 5" /></svg></span>
       </div>
       <Beat a={3.95} z={5.45} className="pointer-events-none absolute inset-x-5 bottom-24 md:inset-x-auto md:left-10 md:w-[min(40rem,52vw)] lg:left-16">
-        <h2 id="h-imagery" className="d2">{IS_VIJAYAWADA ? 'Before the monsoon, and after the surge.' : 'The same ground, fifteen days apart.'}</h2>
-        <p className="lede mt-4">{IS_VIJAYAWADA ? 'The Budameru basin and Krishna River banks swell across low-lying wards, leaving saturated fields and standing water across Ajit Singh Nagar and Payakapuram.' : 'The green floor of Wadi Derna is gone. Bare sediment marks the channel the water cut through the city, and a plume still hangs offshore.'}</p>
+        <h2 id="h-imagery" className="d2">{IS_DHARAMSALA ? 'Before the tremor, and after the seismic GIS pass.' : 'Baseline GIS terrain, and post-quake hazard.'}</h2>
+        <p className="lede mt-4">{IS_DHARAMSALA ? 'Pre-event OpenStreetMap roads and Dhauladhar elevation transition into slope instability contours, shaking intensity zones and structural exposure across Dharamsala.' : 'Baseline OpenStreetMap infrastructure and Brahmaputra terrain shift into USGS ShakeMap shaking contours, alluvial liquefaction zones and graded vulnerability across Guwahati.'}</p>
       </Beat>
     </section>
   );
@@ -83,16 +83,16 @@ function Imagery() {
 
 function Twin() {
   const gl = useUI((u) => u.webgl);
-  const n = IS_VIJAYAWADA ? ([null, 8560, 9589, 14962] as const) : ([null, 3, 3100, 876] as const);
+  const n = IS_DHARAMSALA ? ([2278, 1015, 589, 532] as const) : ([2018, 213, 65, 36] as const);
   return (
     <section id="twin" aria-labelledby="h-twin">
       <Beat a={5.95} z={7.8} className={COL}>
-        <h2 id="h-twin" className="d2">{IS_VIJAYAWADA ? '33,111 structures in the flood zone.' : '3,979 buildings, graded one by one.'}</h2>
-        <p className="lede mt-5">{IS_VIJAYAWADA ? '145,304 footprints come from OpenStreetMap. Colours show flood-exposure grades derived from terrain elevation and the Budameru–Krishna inundation basin.' : 'Footprints come from OpenStreetMap. Colours are the official Copernicus damage grades, read by analysts two days after the flood.'}</p>
+        <h2 id="h-twin" className="d2">{IS_DHARAMSALA ? '4,414 structures assessed on Himalayan terrain.' : '2,332 structures graded across Guwahati.'}</h2>
+        <p className="lede mt-5">{IS_DHARAMSALA ? 'Building footprints come from OpenStreetMap. Grades combine local slope, terrain elevation and modelled seismic ground shaking from the 24 Dec 2026 event.' : 'Footprints come from OpenStreetMap. Colours show GIS-modelled seismic exposure combining USGS ShakeMap intensity, Brahmaputra alluvial amplification and structural height.'}</p>
         <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-2 text-[0.875rem] md:mt-6 md:grid-cols-1 md:gap-2.5 md:text-[0.95rem]">
-          {[3, 2, 1, 0].map((g) => <li key={g} className="flex items-baseline gap-3"><i className="h-3 w-3 shrink-0 translate-y-px rounded-full" style={{ background: GRADES[g].color }} /><span className="md:w-40">{GRADES[g].label}</span><b className="font-display text-lg font-semibold tabular-nums">{n[g]?.toLocaleString('en-US') ?? ''}</b></li>)}
+          {[3, 2, 1, 0].map((g) => <li key={g} className="flex items-baseline gap-3"><i className="h-3 w-3 shrink-0 translate-y-px rounded-full" style={{ background: GRADES[g].color }} /><span className="md:w-40">{GRADES[g].label}</span><b className="font-display text-lg font-semibold tabular-nums">{n[g].toLocaleString('en-US')}</b></li>)}
         </ul>
-        <p className="meta mt-5 max-w-[27rem]">Not graded means no published grade, not undamaged. Terrain is drawn 1.6 times its real height, and most building heights are estimates.</p>
+        <p className="meta mt-5 max-w-[27rem]">Grades are GIS seismic exposure estimates, not field-verified collapse reports. Terrain is drawn 1.6 times its real height.</p>
         {gl && <p className="mt-4 text-[0.95rem] font-medium text-accent">Select a building to open its record.</p>}
       </Beat>
     </section>
@@ -100,10 +100,10 @@ function Twin() {
 }
 
 const STAGES = [
-  { name: 'Perception', a: 8.2, z: 9.12, at: 8.7, head: 'Understand the input.', text: 'Every image arrives with a time, a place and a sensor. Those are read and checked before anything is measured.', note: IS_VIJAYAWADA ? 'Sentinel-2A, 1 Oct 2024, 04:57 UTC. UTM zone 44N, 10 m per pixel.' : 'Sentinel-2A, 22 Sep 2023, 09:21 UTC. UTM zone 34N, 10 m per pixel.' },
-  { name: 'Restoration', a: 9.1, z: 9.88, at: 9.45, head: 'Restore the evidence.', text: 'Haze and blur are taken out so later stages read structure, not weather.', note: 'The haze on the left was added for this demonstration.' },
-  { name: 'Recognition', a: 9.86, z: 10.6, at: 10.2, head: 'Identify the impact.', text: 'Buildings, roads and debris are located, then given a damage class with a stated confidence.', note: 'Colours shown are the EMSR696 grades, not model output.' },
-  { name: 'Synthesis and reporting', a: 10.58, z: 11.4, at: 10.95, head: 'Turn evidence into intelligence.', text: 'Imagery, reports and maps become one assessment, with its uncertainty and a recommended action.', note: 'Cells ranked by destroyed buildings per 500 m square.' },
+  { name: 'Perception', a: 8.2, z: 9.12, at: 8.7, head: 'Ingest the GIS feeds.', text: 'Every seismic contour, elevation tile and vector layer arrives with a datum, projection and timestamp validated before modelling.', note: IS_DHARAMSALA ? 'USGS Seismic Feed + OSM GIS, UTM zone 43N, 30 m DEM.' : 'USGS ShakeMap + OSM GIS, UTM zone 46N, 30 m DEM.' },
+  { name: 'Restoration', a: 9.1, z: 9.88, at: 9.45, head: 'Normalize the terrain.', text: 'Noisy ground-motion readings, incomplete footprints and DEM slope artefacts are reconciled so downstream layers read structure cleanly.', note: 'Haze split on the sheet is illustrative.' },
+  { name: 'Recognition', a: 9.86, z: 10.6, at: 10.2, head: 'Classify seismic impact.', text: 'Buildings, bridges and steep slopes are matched against peak ground acceleration and alluvial amplification with a stated confidence.', note: 'Colours show GIS seismic exposure classes.' },
+  { name: 'Synthesis and reporting', a: 10.58, z: 11.4, at: 10.95, head: 'Turn GIS into response.', text: 'Hazard surfaces, field reports and road graphs become one assessment, with uncertainty flags and priority dispatch cells.', note: 'Cells ranked by severely exposed structures per 500 m square.' },
 ];
 function Pipeline() {
   const [on, setOn] = useState(0);
@@ -145,9 +145,9 @@ function Fusion() {
       <Beat a={11.95} z={14.0} className="absolute inset-x-5 top-[5.5rem] md:inset-x-auto md:left-10 md:top-[15vh] md:w-[27vw] xl:w-[27rem] lg:left-16">
         <h2 id="h-fusion" className="d3 md:!text-[clamp(1.5rem,2.35vw,2.4rem)]">Two sources. Different perspectives. One <span className="whitespace-nowrap">evidence-aware</span> assessment.</h2>
         <div className="sheet mt-7 hidden p-5 md:block">
-          <h3 className="font-semibold">Image evidence</h3>
-          <p className="mt-1 text-[0.9rem] leading-relaxed text-soft">Field view: roof gone between the gables, front wall breached, rubble across the access. Reads as destroyed.</p>
-          <p className="meta mt-1.5">Optical scene available. No radar scene in this scenario.</p>
+          <h3 className="font-semibold">Field image evidence</h3>
+          <p className="mt-1 text-[0.9rem] leading-relaxed text-soft">UAV / field view: shear cracks across load-bearing walls, roof parapet collapse, masonry debris across access.</p>
+          <p className="meta mt-1.5">On-site UAV & GIS overlay. No satellite imagery required.</p>
         </div>
       </Beat>
       <Beat a={12.2} z={14.0} className="absolute right-10 top-[24vh] hidden w-[min(19rem,24vw)] md:block lg:right-32">
@@ -161,7 +161,7 @@ function Fusion() {
         <div className="sheet grid gap-x-8 gap-y-3 p-5 md:grid-cols-[1fr_auto_1fr] md:items-center md:px-7">
           <Dial label="Image score" value={img} set={setImg} color="var(--color-signal)" />
           <div className="order-first text-center md:order-none md:w-52">
-            <p className="text-[0.8125rem] font-semibold text-mist">Sentry Fusion Engine</p>
+            <p className="text-[0.8125rem] font-semibold text-mist">TriNetra Fusion Engine</p>
             <output className="font-display text-5xl font-semibold tabular-nums tracking-[-0.03em]" aria-label="Fused severity score">{fused.toFixed(2)}</output>
             <div aria-hidden className="mx-auto mt-2 flex h-1.5 w-full gap-px overflow-hidden rounded-full"><i className="bg-signal transition-[flex-grow] duration-200" style={{ flexGrow: share }} /><i className="bg-cyan transition-[flex-grow] duration-200" style={{ flexGrow: 1 - share }} /></div>
             <p className="meta mt-1.5">Image {Math.round(share * 100)}%, text {Math.round((1 - share) * 100)}%</p>
@@ -183,10 +183,10 @@ function Geospatial() {
     <section id="geospatial" aria-labelledby="h-geo">
       <Beat a={14.65} z={16.4} className={COL}>
         <h2 id="h-geo" className="d2 !text-[clamp(1.6rem,3vw,3.1rem)]">From fragmented evidence to a clearer picture of where help is needed.</h2>
-        <p className="lede mt-5">{IS_VIJAYAWADA ? 'Govt General Hospital and Payakapuram Medical Centre were 6.9 km apart by road. With flooded segments removed, no route in the mapped area connects them, while a 5.2 km corridor to Priority Cell 1 stays open.' : 'Derna’s two hospitals were 3.7 km apart by road. With every destroyed segment removed, no route in the mapped area connects them. A 3.7 km route on the west bank stays open.'}</p>
+        <p className="lede mt-5">{IS_DHARAMSALA ? 'Zonal Hospital Dharamshala and Delek Hospital sit 4.1 km apart by road. With high-hazard fault scarp segments closed, no direct link remains, while a 1.3 km corridor stays open to Priority Cell 2.' : 'Gauhati Medical College Hospital and MMC Hospital are 6.8 km apart by road across the alluvial hazard belt. A 4.3 km response corridor links GMCH directly to Priority Cell 1.'}</p>
         {gl && <LayerToggles className="mt-6" />}
-        {gl || external ? <Go href={APP.map} className="btn btn-solid mt-6" arrow>Explore the 3D Geospatial Map</Go> : <p className="mt-6 rounded-[20px] bg-warn/14 px-5 py-4 text-[0.95rem]">You are seeing a still. The interactive 3D map needs WebGL, which is off or unavailable in this browser.</p>}
-        <p className="meta mt-4 max-w-[26rem]">Columns count destroyed buildings per 500 m cell. Routes are computed for illustration and are not for operational use.</p>
+        {gl || external ? <Go href={APP.map} className="btn btn-solid mt-6" arrow>Explore the Geospatial Map</Go> : <p className="mt-6 rounded-[20px] bg-warn/14 px-5 py-4 text-[0.95rem]">You are seeing a still. The interactive map needs WebGL, which is off or unavailable in this browser.</p>}
+        <p className="meta mt-4 max-w-[26rem]">Columns count severely exposed structures per 500 m cell. Routes are computed on OpenStreetMap roads for illustration and are not for operational use.</p>
       </Beat>
     </section>
   );
@@ -198,11 +198,11 @@ function Platform() {
       <Beat a={17.1} className="absolute inset-x-5 top-[13vh] mx-auto max-w-[66rem] md:top-[14vh]" inner="flex flex-col items-center text-center">
         <Logo className="text-[2.5rem] md:text-[3.4rem]" />
         <h2 id="h-platform" className="d2 mt-8 !text-[clamp(1.55rem,3.3vw,3.3rem)]">See the damage. Understand the evidence. Prioritize the response.</h2>
-        <p className="lede mt-5 max-w-[44rem]">A multimodal disaster intelligence platform connecting satellite imagery, field evidence, AI‑based damage assessment and geospatial response planning.</p>
+        <p className="lede mt-5 max-w-[44rem]">A multimodal disaster intelligence platform connecting GIS hazard layers, field evidence, structural exposure assessment and geospatial response planning.</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Go href={APP.command} className="btn btn-solid" arrow>Launch Sentry</Go>
+          <Go href={APP.command} className="btn btn-solid" arrow>Launch TriNetra</Go>
           <Go href={APP.map}>Explore 3D Intelligence</Go>
-          <Go href={APP.fusion}>View Fusion Dashboard</Go>
+          <Go href={APP.fusion}>Explore GIS Intelligence</Go>
         </div>
       </Beat>
     </section>

@@ -51,17 +51,17 @@ const frag = /* glsl */ `
     #ifndef WIDE
       float f = texture2D(uFloodTex, vUv).r;
       if (f > 0.02) {
-        float order = clamp((8.2 - vP.z) / 10.4, 0.0, 1.0);
+        float order = clamp(length(vP.xz - vec2(1.0, -1.5)) / 7.8, 0.0, 1.0);
         float front = uFlood * 1.2;
-        float on = 1.0 - smoothstep(front - 0.12, front, order);
-        float fill = smoothstep(0.35, 0.65, f);
-        float line = 1.0 - smoothstep(0.7, 1.9, abs(f - 0.5) / max(fwidth(f), 1e-4));
-        float lead = smoothstep(front - 0.05, front - 0.005, order) * on;
-        vec3 water = mix(vec3(0.022, 0.12, 0.27), vec3(0.05, 0.27, 0.56), 0.35 + 0.65 * l);
-        float glow = (line * 0.55 + fill * lead * 0.7) * on * uFloodO;
-        vec3 wet = mix(col, water, fill * on * 0.62 * uFloodO) + glow * vec3(0.16, 0.5, 0.95);
-        vec3 wetPale = mix(mix(col, vec3(0.13, 0.42, 0.90), fill * on * 0.55 * uFloodO), vec3(0.0, 0.16, 0.72), min(glow * 1.3, 1.0));
-        col = mix(wet, wetPale, uLight * uGrade);
+        float on = 1.0 - smoothstep(front - 0.14, front, order);
+        float fill = smoothstep(0.28, 0.65, f);
+        float line = 1.0 - smoothstep(0.7, 1.9, abs(f - 0.45) / max(fwidth(f), 1e-4));
+        float lead = smoothstep(front - 0.06, front - 0.005, order) * on;
+        vec3 seismic = mix(vec3(0.45, 0.14, 0.04), vec3(0.86, 0.24, 0.10), 0.35 + 0.65 * f);
+        float glow = (line * 0.55 + fill * lead * 0.75) * on * uFloodO;
+        vec3 zone = mix(col, seismic, fill * on * 0.54 * uFloodO) + glow * vec3(1.0, 0.52, 0.18);
+        vec3 zonePale = mix(mix(col, vec3(0.88, 0.30, 0.14), fill * on * 0.46 * uFloodO), vec3(0.82, 0.20, 0.08), min(glow * 1.2, 1.0));
+        col = mix(zone, zonePale, uLight * uGrade);
       }
     #endif
     if (uScan > 0.0) {

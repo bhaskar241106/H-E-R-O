@@ -22,6 +22,7 @@ export type Picked = { index: number; id: number; grade: number; type: number; f
 export type Theme = 'dark' | 'light';
 export type UI = {
   mode: 'film' | 'explore';
+  exploreRoute: string;
   theme: Theme;
   chapter: number;
   ready: boolean;
@@ -55,7 +56,8 @@ function detectWebGL() {
 }
 
 let ui: UI = {
-  mode: location.hash === '#command-centre' ? 'explore' : 'film',
+  mode: location.hash.startsWith('#command-centre') ? 'explore' : 'film',
+  exploreRoute: location.hash.startsWith('#command-centre/') ? location.hash.slice('#command-centre/'.length) : 'overview',
   theme: document.documentElement.dataset.theme === 'light' ? 'light' : 'dark', chapter: 0, ready: false, progress: 0, regionReady: false, detailReady: false,
   webgl: detectWebGL(), paused: false, reduced: mq('(prefers-reduced-motion: reduce)') || new URLSearchParams(location.search).has('still'), tier: detectTier(),
   layers: { flood: true, buildings: true, roads: true, zones: true, routes: true },
@@ -76,7 +78,7 @@ let easing = 0;
 export function setTheme(theme: Theme) {
   const h = document.documentElement; h.classList.add('theming'); clearTimeout(easing); easing = window.setTimeout(() => h.classList.remove('theming'), 500);
   h.dataset.theme = theme; document.querySelector('meta[name=theme-color]')?.setAttribute('content', theme === 'light' ? '#f5f5f7' : '#070B12');
-  try { localStorage.setItem('sentry-theme', theme); } catch { /* private mode: the choice lasts for this visit */ }
+  try { localStorage.setItem('trinetra-theme', theme); } catch { /* private mode: the choice lasts for this visit */ }
   setUI({ theme });
 }
 export const toggleLayer = (k: LayerKey) => setUI({ layers: { ...ui.layers, [k]: !ui.layers[k] } });

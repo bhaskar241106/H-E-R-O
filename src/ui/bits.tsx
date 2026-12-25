@@ -8,7 +8,7 @@ export const Mark = ({ className = '' }: { className?: string }) => (
 );
 /** Mark and wordmark as one lockup, sized by its font size. */
 export const Logo = ({ className = 'text-[1.4rem]' }: { className?: string }) => (
-  <span className={`inline-flex items-center gap-[0.31em] font-semibold leading-none tracking-[-0.025em] ${className}`}><Mark className="h-[0.72em] w-auto" />Sentry</span>
+  <span className={`inline-flex items-center gap-[0.31em] font-semibold leading-none tracking-[-0.025em] ${className}`}><Mark className="h-[0.72em] w-auto" />TriNetra</span>
 );
 
 export function ThemeToggle({ className = '' }: { className?: string }) {
@@ -39,7 +39,7 @@ export function Go({ href, className = 'btn btn-line', children, arrow }: { href
 
 export const LAYERS: { key: LayerKey; label: string; swatch: string }[] = [
   { key: 'buildings', label: 'Buildings', swatch: 'linear-gradient(90deg,#F39A43 50%,#F04B52 50%)' },
-  { key: 'flood', label: 'Flood extent', swatch: 'var(--color-signal)' },
+  { key: 'flood', label: 'Seismic hazard', swatch: 'var(--color-major)' },
   { key: 'roads', label: 'Roads', swatch: '#8fb0d4' },
   { key: 'zones', label: 'Priority cells', swatch: '#F04B52' },
   { key: 'routes', label: 'Routes', swatch: 'var(--color-cyan)' },

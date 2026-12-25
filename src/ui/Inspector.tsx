@@ -1,19 +1,18 @@
 import { GRADES, SCENARIO } from '../data/scenario';
 import { setUI, useUI } from '../state';
 
-const TYPES = ['Not recorded', 'Residential', 'Hotel', 'Cemetery', 'Place of worship', 'School or university', 'Non-residential', 'Hospital or care'];
+const TYPES = ['Not recorded', 'Residential', 'Hotel', 'Cemetery', 'Place of worship', 'School or university', 'Commercial / Industrial', 'Hospital or care'];
 export function Inspector({ className = '' }: { className?: string }) {
   const p = useUI((u) => u.picked); if (!p) return null;
   const schematic = p.flags & 1, measured = p.flags & 2, g = GRADES[p.grade];
   const rows: [string, string][] = [
-    ['Building ID', schematic ? `EMS point ${p.id}` : `OSM way ${p.id}`],
+    ['Building ID', schematic ? `GIS point ${p.id}` : `OSM way ${p.id}`],
     ['Position', `${p.lat.toFixed(5)}° N, ${p.lon.toFixed(5)}° E`],
     ['Use', p.grade ? TYPES[p.type] : 'Not recorded'],
-    ['Model confidence', 'None. Graded by analysts'],
-    ['Class probabilities', 'Not available'],
-    ['Assessment', p.grade ? 'EMSR696, AOI 01, version 1' : 'No grade published'],
-    ['Evidence', p.grade ? `${SCENARIO.graded.sensor}, ${SCENARIO.graded.when}` : 'None'],
-    ['Ground truth', p.grade ? 'Photo-interpreted, not field-checked' : 'None'],
+    ['Model basis', 'GIS Seismic Exposure (DEM + ShakeMap)'],
+    ['Assessment', p.grade ? `${SCENARIO.name}, ${SCENARIO.eventDate}` : 'Outside peak hazard band'],
+    ['Evidence', p.grade ? `${SCENARIO.graded.sensor}, ${SCENARIO.graded.when}` : 'Baseline footprint'],
+    ['Ground truth', p.grade ? 'GIS-modelled exposure, not field-checked' : 'None'],
     ['Height', schematic ? 'Schematic block, footprint missing' : measured ? `${p.height.toFixed(1)} m, from mapped floors` : `${p.height.toFixed(1)} m, estimated for display`],
   ];
   return (

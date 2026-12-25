@@ -5,7 +5,7 @@ import { FIELD, fx } from '../story/journey';
 import { band, smooth } from '../story/track';
 import { getUI, rt, useUI } from '../state';
 import type { Ground } from '../data/load';
-import { IS_VIJAYAWADA } from '../data/scenario';
+import { IS_DHARAMSALA } from '../data/scenario';
 import { geoToScene, shared } from './geo';
 import { field, FINDINGS } from './Field';
 import { filmT, orbit } from './Rig';
@@ -18,32 +18,34 @@ const space = (t: number, ex: boolean) => (ex ? 0 : band(t, 1.6, 2.0, 2.85, 3.15
 const twin = (t: number, ex: boolean) => (ex ? 0.9 : band(t, 6.3, 6.7, 7.6, 7.85));
 const map = (t: number, ex: boolean) => (ex ? (getUI().layers.routes ? 1 : 0) : fx.response(t) * smooth(14.9, 15.2, t) * (getUI().layers.routes ? 1 : 0));
 
-const BASE: Def[] = IS_VIJAYAWADA
+const BASE: Def[] = IS_DHARAMSALA
   ? [
-      { id: 'india', text: 'India', kind: 'area', at: geo(20.5, 78.5), vis: space },
-      { id: 'ap', text: 'Andhra Pradesh', kind: 'area', at: geo(15.9, 79.7), vis: space },
-      { id: 'tg', text: 'Telangana', kind: 'area', at: geo(18.1, 79.0), vis: space },
-      { id: 'bob', text: 'Bay of Bengal', kind: 'area', at: geo(14.5, 84.5), vis: space },
-      { id: 'vijayawada', text: 'Vijayawada', sub: '16.5180° N, 80.6350° E', kind: 'pin', at: geo(16.5180, 80.6350), vis: (t, ex) => (ex ? 0 : band(t, 1.7, 2.1, 3.55, 3.8)) },
-      { id: 'budameru', text: 'Budameru Basin', kind: 'area', at: onGround(1.2, -3.2), vis: (t, ex) => Math.max(twin(t, ex), ex ? 0 : band(t, 4.0, 4.3, 5.0, 5.3)) },
-      { id: 'krishna', text: 'Krishna River', kind: 'area', at: onGround(-1.5, 1.9), vis: (t, ex) => Math.max(twin(t, ex), ex ? 0 : band(t, 4.0, 4.3, 5.0, 5.3)) },
-      { id: 'barrage', text: 'Prakasam Barrage', sub: 'High discharge', kind: 'alert', at: onGround(-3.1, 1.35), vis: (t, ex) => (ex ? 1 : Math.max(band(t, 6.5, 6.9, 7.6, 7.85), band(t, 4.05, 4.35, 4.95, 5.25))) },
+      { id: 'india', text: 'India', kind: 'area', at: geo(30.8, 77.5), vis: space },
+      { id: 'hp', text: 'Himachal Pradesh', kind: 'area', at: geo(31.8, 77.2), vis: space },
+      { id: 'jk', text: 'Jammu & Kashmir', kind: 'area', at: geo(33.5, 75.5), vis: space },
+      { id: 'uk', text: 'Uttarakhand', kind: 'area', at: geo(30.1, 79.2), vis: space },
+      { id: 'dharamsala', text: 'Dharamsala', kind: 'area', at: geo(32.02, 76.22), vis: (t, ex) => (ex ? 0 : band(t, 1.7, 2.1, 3.55, 3.8)) },
+      { id: 'epi', text: 'Epicentre M 5.0', sub: '10 km depth · 17 km NNE', kind: 'alert', at: geo(32.3667, 76.3900), vis: (t, ex) => (ex ? 0 : band(t, 1.85, 2.2, 3.45, 3.7)) },
+      { id: 'ridge', text: 'Dhauladhar Ridge', kind: 'area', at: onGround(1.1, -3.5), vis: (t, ex) => Math.max(twin(t, ex), ex ? 0 : band(t, 4.0, 4.3, 5.0, 5.3)) },
+      { id: 'mcleod', text: 'McLeod Ganj', kind: 'area', at: onGround(-0.2, -2.1), vis: (t, ex) => Math.max(twin(t, ex), ex ? 0 : band(t, 4.0, 4.3, 5.0, 5.3)) },
+      { id: 'fault', text: 'Fault Scarp Zone', sub: 'High slope & shaking', kind: 'alert', at: onGround(0.4, -0.9), vis: (t, ex) => (ex ? 1 : Math.max(band(t, 6.5, 6.9, 7.6, 7.85), band(t, 4.05, 4.35, 4.95, 5.25))) },
     ]
   : [
-      { id: 'libya', text: 'Libya', kind: 'area', at: geo(28.4, 18.4), vis: space },
-      { id: 'egypt', text: 'Egypt', kind: 'area', at: geo(28, 29), vis: space },
-      { id: 'greece', text: 'Greece', kind: 'area', at: geo(39.4, 22.2), vis: space },
-      { id: 'med', text: 'Mediterranean Sea', kind: 'area', at: geo(33.6, 29.4), vis: space },
-      { id: 'derna', text: 'Derna', sub: '32.7575° N, 22.6395° E', kind: 'pin', at: geo(32.7575, 22.6395), vis: (t, ex) => (ex ? 0 : band(t, 1.7, 2.1, 3.55, 3.8)) },
-      { id: 'wadi', text: 'Wadi Derna', kind: 'area', at: onGround(-1.25, 1.7), vis: (t, ex) => Math.max(twin(t, ex), ex ? 0 : band(t, 4.0, 4.3, 5.0, 5.3)) },
-      { id: 'harbour', text: 'Harbour', kind: 'area', at: onGround(1.62, -0.78), vis: (t, ex) => Math.max(twin(t, ex), ex ? 0 : band(t, 4.0, 4.3, 5.0, 5.3)) },
-      { id: 'dam', text: 'Lower dam', sub: 'Destroyed', kind: 'alert', at: onGround(-0.75, 0.49), vis: (t, ex) => (ex ? 1 : Math.max(band(t, 6.5, 6.9, 7.6, 7.85), band(t, 4.05, 4.35, 4.95, 5.25))) },
+      { id: 'india', text: 'India', kind: 'area', at: geo(25.2, 90.0), vis: space },
+      { id: 'assam', text: 'Assam', kind: 'area', at: geo(26.2, 92.8), vis: space },
+      { id: 'meghalaya', text: 'Meghalaya', kind: 'area', at: geo(25.5, 91.3), vis: space },
+      { id: 'arunachal', text: 'Arunachal Pradesh', kind: 'area', at: geo(27.8, 94.2), vis: space },
+      { id: 'guwahati', text: 'Guwahati', kind: 'area', at: geo(25.92, 91.58), vis: (t, ex) => (ex ? 0 : band(t, 1.7, 2.1, 3.55, 3.8)) },
+      { id: 'epi', text: 'Udalguri Epicentre M 5.5', sub: '29 km depth · MMI VI+', kind: 'alert', at: geo(26.7097, 92.2103), vis: (t, ex) => (ex ? 0 : band(t, 1.85, 2.2, 3.45, 3.7)) },
+      { id: 'brahmaputra', text: 'Brahmaputra River', kind: 'area', at: onGround(-1.2, -3.1), vis: (t, ex) => Math.max(twin(t, ex), ex ? 0 : band(t, 4.0, 4.3, 5.0, 5.3)) },
+      { id: 'nilachal', text: 'Nilachal Hills', kind: 'area', at: onGround(-3.2, -1.6), vis: (t, ex) => Math.max(twin(t, ex), ex ? 0 : band(t, 4.0, 4.3, 5.0, 5.3)) },
+      { id: 'alluvial', text: 'Alluvial Hazard Zone', sub: 'Peak seismic exposure', kind: 'alert', at: onGround(1.7, -2.1), vis: (t, ex) => (ex ? 1 : Math.max(band(t, 6.5, 6.9, 7.6, 7.85), band(t, 4.05, 4.35, 4.95, 5.25))) },
     ];
 const pins = (g: Ground): Def[] => {
   const r = g.layers.route;
   return [
     ...r.hospitals.map((h, i): Def => ({ id: 'h' + i, text: h.name, kind: 'pin', at: onGround(h.at[0], h.at[1], 0.06), vis: map })),
-    { id: 'cut', text: 'Crossing destroyed', sub: 'Route stops here', kind: 'alert', at: onGround(r.cutAt[0], r.cutAt[1], 0.06), vis: (t, ex) => map(t, ex) * (ex ? 1 : smooth(15.05, 15.25, t)) },
+    { id: 'cut', text: 'Corridor disrupted', sub: 'High seismic hazard', kind: 'alert', at: onGround(r.cutAt[0], r.cutAt[1], 0.06), vis: (t, ex) => map(t, ex) * (ex ? 1 : smooth(15.05, 15.25, t)) },
     ...g.layers.zones.slice(0, 3).map((z): Def => ({ id: 'z' + z.rank, text: String(z.destroyed), sub: `Cell ${z.rank}`, kind: 'zone', at: onGround(z.x, z.z, (z.destroyed / g.layers.zones[0].destroyed) * 1.25 + 0.14), vis: (t, ex) => (getUI().layers.zones ? (ex ? (z.rank < 3 || orbit.dist < 4.5 ? 1 : 0) : z.rank > 2 ? 0 : fx.response(t) * smooth(15.0, 15.3, t)) : 0) })),
   ];
 };

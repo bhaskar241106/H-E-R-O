@@ -7,7 +7,7 @@ import { band, logTrack, smooth, track } from './track';
 export const CHAPTERS = [
   { id: 'overview', label: 'Overview', from: 0, rest: 0 },
   { id: 'locate', label: 'Locate', from: 1.2, rest: 2.55 },
-  { id: 'imagery', label: 'Imagery', from: 3.5, rest: 4.75 },
+  { id: 'imagery', label: 'Before & After', from: 3.5, rest: 4.75 },
   { id: 'twin', label: 'Digital twin', from: 5.7, rest: 6.95 },
   { id: 'intelligence', label: 'Intelligence', from: 7.9, rest: 8.75 },
   { id: 'fusion', label: 'Evidence fusion', from: 11.6, rest: 13.05 },

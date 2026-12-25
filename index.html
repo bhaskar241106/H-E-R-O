@@ -3,12 +3,12 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Sentry: multimodal disaster intelligence</title>
-    <meta name="description" content="Sentry turns satellite imagery, field reports and geospatial evidence into disaster damage assessment. Follow the 2023 Derna flood from orbit to street level." />
+    <title>TriNetra: multimodal disaster intelligence</title>
+    <meta name="description" content="TriNetra turns GIS hazard layers, field reports and geospatial evidence into earthquake damage assessment across India." />
     <meta name="theme-color" content="#070B12" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Sentry: multimodal disaster intelligence" />
-    <meta property="og:description" content="From orbit to street level: satellite imagery, damage grades, evidence fusion and response mapping for the 2023 Derna flood." />
+    <meta property="og:title" content="TriNetra: multimodal disaster intelligence" />
+    <meta property="og:description" content="From orbit to street level: GIS terrain, seismic ShakeMap layers, structural exposure, evidence fusion and response mapping for recent Indian earthquakes." />
     <meta property="og:image" content="/assets/landing/branding/og.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="/assets/landing/branding/icon.svg" />
@@ -16,7 +16,7 @@
     <script>
       // Set before first paint, so the page never flashes the other theme.
       (function (d) {
-        var t = 'dark'; try { if (localStorage.getItem('sentry-theme') === 'light') t = 'light'; } catch (e) {}
+        var t = 'dark'; try { if (localStorage.getItem('trinetra-theme') === 'light') t = 'light'; } catch (e) {}
         d.documentElement.dataset.theme = t; if (t === 'light') d.querySelector('meta[name=theme-color]').content = '#f5f5f7';
         var l = d.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.fetchPriority = 'high';
         l.href = '/assets/landing/posters/overview' + (matchMedia('(max-aspect-ratio: 9/10)').matches ? '-tall' : '') + (t === 'light' ? '-light' : '') + '.webp'; d.head.appendChild(l);
@@ -26,6 +26,6 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
-    <noscript>Sentry is a multimodal disaster intelligence platform. This page needs JavaScript.</noscript>
+    <noscript>TriNetra is a multimodal disaster intelligence platform. This page needs JavaScript.</noscript>
   </body>
 </html>

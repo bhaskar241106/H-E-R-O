@@ -90,7 +90,7 @@ export type Layers = {
   aoi: P2[];
   dams: { grade: string; at: P2 }[];
 };
-export type Borders = { libya: P2[][]; borders: P2[][] };
+export type Borders = { india: P2[][]; borders: P2[][] };
 
 const once = <T,>(f: () => Promise<T>) => { let p: Promise<T> | null = null; return () => (p ??= f().catch((e) => { p = null; throw e; })); };
 

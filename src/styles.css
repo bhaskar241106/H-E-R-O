@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/albert-sans';
+@import 'maplibre-gl/dist/maplibre-gl.css';
+@import 'leaflet/dist/leaflet.css';
 
 @theme {
   --color-ink: #070b12;
@@ -144,3 +146,186 @@ input[type='range'].dial { appearance: none; width: 100%; height: 28px; backgrou
 .stage { pointer-events: none; }
 .stage a, .stage button, .stage input, .stage aside, .stage .sheet { pointer-events: auto; }
 .stage .beat-off, .stage .beat-off * { pointer-events: none !important; }
+
+/* ============================================================================
+   TriNetra Command Centre — Globe Hero Unified Design System
+   Harmonizes all operational modules with the dark/light Globe Hero palette.
+   ============================================================================ */
+.trinetra-hero-grid {
+  background-color: var(--color-ink);
+  background-image: radial-gradient(color-mix(in srgb, var(--color-paper) 9%, transparent) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.trinetra-command-shell [class*="bg-white"],
+.trinetra-command-shell [class*="bg-[#FAF5EB]"],
+.trinetra-command-shell [class*="bg-[#F2EBD9]"],
+.trinetra-command-shell [class*="bg-[#F5F8FC]"],
+.trinetra-command-shell [class*="bg-[#F8FAFC]"],
+.trinetra-command-shell [class*="bg-slate-50"],
+.trinetra-command-shell [class*="bg-gray-50"] {
+  background-color: var(--color-panel) !important;
+}
+
+.trinetra-command-shell [class*="bg-slate-100"],
+.trinetra-command-shell [class*="bg-gray-100"],
+.trinetra-command-shell [class*="bg-[#ECE3CE]"],
+.trinetra-command-shell [class*="bg-[#EEF2F7]"] {
+  background-color: var(--color-deep) !important;
+}
+
+.trinetra-command-shell [class*="border-black/"],
+.trinetra-command-shell [class*="border-[#DFE7F0]"],
+.trinetra-command-shell [class*="border-[#DCE7F7]"],
+.trinetra-command-shell [class*="border-[#F8CCCC]"],
+.trinetra-command-shell [class*="border-[#BDEBD8]"],
+.trinetra-command-shell [class*="border-[#FDE68A]"],
+.trinetra-command-shell [class*="border-slate-100"],
+.trinetra-command-shell [class*="border-slate-200"],
+.trinetra-command-shell [class*="border-slate-300"] {
+  border-color: var(--color-line) !important;
+}
+
+.trinetra-command-shell [class*="text-[#111111]"],
+.trinetra-command-shell [class*="text-[#17243A]"],
+.trinetra-command-shell [class*="text-[#0B193D]"],
+.trinetra-command-shell [class*="text-[#1E3A8A]"],
+.trinetra-command-shell .text-amber-950,
+.trinetra-command-shell .text-slate-900,
+.trinetra-command-shell .text-slate-800 {
+  color: var(--color-paper) !important;
+}
+
+.trinetra-command-shell [class*="text-[#514F4B]"],
+.trinetra-command-shell [class*="text-[#64748B]"],
+.trinetra-command-shell .text-slate-700,
+.trinetra-command-shell .text-slate-600,
+.trinetra-command-shell .text-slate-500 {
+  color: var(--color-mist) !important;
+}
+
+.trinetra-command-shell [class*="bg-[#111111]"],
+.trinetra-command-shell [class*="bg-[#1769E0]"],
+.trinetra-command-shell [class*="bg-[#0B193D]"],
+.trinetra-command-shell [class*="bg-[#0788C9]"],
+.trinetra-command-shell .bg-sky-600,
+.trinetra-command-shell .bg-blue-600,
+.trinetra-command-shell .bg-indigo-600 {
+  background-color: var(--color-signal) !important;
+  color: #ffffff !important;
+}
+
+.trinetra-command-shell [class*="bg-[#FFE47A]"],
+.trinetra-command-shell [class*="bg-[#EBF3FE]"],
+.trinetra-command-shell [class*="bg-[#EEF4FD]"],
+.trinetra-command-shell [class*="bg-[#EEF7FC]"],
+.trinetra-command-shell [class*="bg-[#EAF2FC]"],
+.trinetra-command-shell [class*="bg-[#DCEAFE]"],
+.trinetra-command-shell .bg-sky-50,
+.trinetra-command-shell .bg-blue-50,
+.trinetra-command-shell .bg-indigo-50 {
+  background-color: color-mix(in srgb, var(--color-signal) 14%, transparent) !important;
+}
+
+.trinetra-command-shell [class*="bg-[#FFF2EE]"],
+.trinetra-command-shell [class*="bg-[#FFE9E6]"],
+.trinetra-command-shell [class*="bg-[#FFF0E6]"],
+.trinetra-command-shell [class*="bg-[#FFF3F3]"],
+.trinetra-command-shell [class*="bg-[#FDECEC]"],
+.trinetra-command-shell .bg-red-50 {
+  background-color: color-mix(in srgb, var(--color-lost) 14%, transparent) !important;
+}
+
+.trinetra-command-shell [class*="bg-[#FFF8EB]"],
+.trinetra-command-shell [class*="bg-[#FFF7ED]"],
+.trinetra-command-shell [class*="bg-[#FFFBEB]"],
+.trinetra-command-shell [class*="bg-[#FEF6E8]"],
+.trinetra-command-shell [class*="bg-[#FDECD2]"],
+.trinetra-command-shell .bg-amber-50 {
+  background-color: color-mix(in srgb, var(--color-warn) 14%, transparent) !important;
+}
+
+.trinetra-command-shell [class*="bg-[#E3EFE8]"],
+.trinetra-command-shell [class*="bg-[#ECFDF5]"],
+.trinetra-command-shell [class*="bg-[#EAF7F1]"],
+.trinetra-command-shell [class*="bg-[#D9F1E6]"],
+.trinetra-command-shell .bg-emerald-50 {
+  background-color: color-mix(in srgb, var(--color-none) 14%, transparent) !important;
+}
+
+.trinetra-command-shell [class*="bg-[#F3EFFE]"],
+.trinetra-command-shell [class*="bg-[#EAE2FD]"] {
+  background-color: color-mix(in srgb, #a78bfa 16%, transparent) !important;
+}
+
+.trinetra-command-shell [class*="text-[#3B2B00]"],
+.trinetra-command-shell [class*="text-[#6E4500]"],
+.trinetra-command-shell [class*="text-[#9A5B13]"],
+.trinetra-command-shell [class*="text-[#B45309]"] {
+  color: var(--color-warn-t) !important;
+}
+
+.trinetra-command-shell [class*="text-[#8F150B]"],
+.trinetra-command-shell [class*="text-[#7A180E]"],
+.trinetra-command-shell [class*="text-[#9E2400]"],
+.trinetra-command-shell [class*="text-[#991B1B]"],
+.trinetra-command-shell [class*="text-[#C2410C]"] {
+  color: var(--color-lost-t) !important;
+}
+
+.trinetra-command-shell [class*="text-[#1C4E36]"],
+.trinetra-command-shell [class*="text-[#065F46]"],
+.trinetra-command-shell [class*="text-[#0F6E49]"] {
+  color: var(--color-none-t) !important;
+}
+
+.trinetra-command-shell [class*="text-[#5B21B6]"] {
+  color: #c4b5fd !important;
+}
+
+.trinetra-command-shell [class*="text-[#FA500F]"],
+.trinetra-command-shell [class*="text-[#C73A04]"],
+.trinetra-command-shell [class*="text-[#1769E0]"],
+.trinetra-command-shell .text-sky-700,
+.trinetra-command-shell .text-sky-600,
+.trinetra-command-shell .text-blue-700,
+.trinetra-command-shell .text-blue-600,
+.trinetra-command-shell .text-indigo-700,
+.trinetra-command-shell .text-indigo-600 {
+  color: var(--color-signal) !important;
+}
+
+.trinetra-command-shell select {
+  background-color: var(--color-deep);
+  color: var(--color-paper);
+  border-color: var(--color-line);
+  line-height: 1.35;
+}
+
+.trinetra-command-shell input:not([type='range']):not([type='checkbox']),
+.trinetra-command-shell textarea {
+  background-color: var(--color-deep);
+  color: var(--color-paper);
+  border-color: var(--color-line);
+}
+
+.trinetra-command-shell input:focus,
+.trinetra-command-shell select:focus,
+.trinetra-command-shell textarea:focus {
+  border-color: var(--color-signal) !important;
+  outline: none;
+}
+
+.trinetra-command-shell main section.rounded-xl,
+.trinetra-command-shell main div.rounded-lg {
+  border-color: var(--color-line);
+  box-shadow: var(--lift);
+}
+
+/* Keep dark Leaflet/MapLibre popups and attribution readable in both themes */
+.trinetra-command-shell .maplibregl-popup-content,
+.trinetra-command-shell .leaflet-popup-content-wrapper {
+  background: var(--glass-solid);
+  color: var(--color-paper);
+  border: 1px solid var(--color-line);
+}

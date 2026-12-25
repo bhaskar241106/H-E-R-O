@@ -1,73 +1,73 @@
-/** Verified scenario metadata and multi-scenario configuration. */
-export type ScenarioId = 'derna' | 'vijayawada';
+/** Verified scenario metadata and multi-scenario configuration (India earthquake scenarios). */
+export type ScenarioId = 'assam' | 'dharamsala';
 
 function resolveScenario(): ScenarioId {
-  if (typeof window === 'undefined') return 'derna';
+  if (typeof window === 'undefined') return 'assam';
   const q = new URLSearchParams(window.location.search).get('scenario');
-  if (q === 'vijayawada' || q === 'derna') {
-    try { localStorage.setItem('sentry-scenario', q); } catch { /* ignore */ }
+  if (q === 'dharamsala' || q === 'assam') {
+    try { localStorage.setItem('trinetra-scenario', q); } catch { /* ignore */ }
     return q;
   }
   try {
-    const saved = localStorage.getItem('sentry-scenario');
-    if (saved === 'vijayawada' || saved === 'derna') return saved;
+    const saved = localStorage.getItem('trinetra-scenario');
+    if (saved === 'dharamsala' || saved === 'assam') return saved;
   } catch { /* ignore */ }
-  return 'derna';
+  return 'assam';
 }
 
 export const SCENARIO_ID: ScenarioId = resolveScenario();
-export const IS_VIJAYAWADA = SCENARIO_ID === 'vijayawada';
-export const ASSET_PREFIX = IS_VIJAYAWADA ? 'scenarios/vijayawada/' : '';
+export const IS_DHARAMSALA = SCENARIO_ID === 'dharamsala';
+export const ASSET_PREFIX = IS_DHARAMSALA ? 'scenarios/dharamsala/' : '';
 
 export function switchScenario(id: ScenarioId) {
   if (id === SCENARIO_ID) return;
-  try { localStorage.setItem('sentry-scenario', id); } catch { /* ignore */ }
+  try { localStorage.setItem('trinetra-scenario', id); } catch { /* ignore */ }
   const url = new URL(window.location.href);
   url.searchParams.set('scenario', id);
   window.location.assign(url.toString());
 }
 
-export const SITE = IS_VIJAYAWADA
-  ? { lon: 80.6350, lat: 16.5180, gridConvergenceDeg: -0.105 }
-  : { lon: 22.6395, lat: 32.7575, gridConvergenceDeg: 0.887 };
+export const SITE = IS_DHARAMSALA
+  ? { lon: 76.3234, lat: 32.2190, gridConvergenceDeg: 0.705 }
+  : { lon: 91.7362, lat: 26.1445, gridConvergenceDeg: -0.557 };
 
-export const HALF_DETAIL = 8.192; // km, Sentinel-2 detail tile half width
+export const HALF_DETAIL = 8.192; // km, detail GIS tile half width
 export const HALF_WIDE = 34; // km
 export const VERTICAL_EXAGGERATION = 1.6;
 
-export const SCENARIO = IS_VIJAYAWADA
+export const SCENARIO = IS_DHARAMSALA
   ? {
-      name: 'Vijayawada flood',
-      place: 'Vijayawada, Andhra Pradesh',
-      event: 'Budameru rivulet overflow & Krishna River flood',
-      eventDate: '1 Sep 2024',
-      activation: 'NRSC / APSAC Rapid Mapping',
-      positionLabel: '16.5180° N, 80.6350° E',
-      imageryLabel: 'Sentinel-2, 29 Apr & 1 Oct 2024',
-      before: { sensor: 'Sentinel-2B', when: '29 Apr 2024, 04:56 UTC' },
-      after: { sensor: 'Sentinel-2A', when: '1 Oct 2024, 04:57 UTC' },
-      storm: { sensor: 'MODIS Terra', when: '1 Sep 2024' },
-      graded: { sensor: 'Sentinel-1 SAR + OSM', when: '2 Sep 2024' },
+      name: 'Dharamsala earthquake',
+      place: 'Dharamsala, Himachal Pradesh, India',
+      event: 'M 5.0 Himalayan thrust earthquake, 10 km depth',
+      eventDate: '24 Dec 2026',
+      activation: 'USGS us7000u8c3 · Dhauladhar belt',
+      positionLabel: '32.3667° N, 76.3900° E',
+      imageryLabel: 'OSM + Terrarium DEM + Seismic GIS',
+      before: { sensor: 'OSM + Terrarium DEM', when: 'Pre-event GIS baseline' },
+      after: { sensor: 'Seismic Hazard GIS', when: '24 Dec 2026, M 5.0' },
+      storm: { sensor: 'USGS Seismic Feed', when: '10 km depth · 24 Dec 2026' },
+      graded: { sensor: 'GIS Seismic Model', when: 'OSM + DEM + Slope index' },
     }
   : {
-      name: 'Derna flood',
-      place: 'Derna, Libya',
-      event: 'Storm Daniel, dam failure and flash flood',
-      eventDate: '11 Sep 2023',
-      activation: 'Copernicus EMSR696, AOI 01',
-      positionLabel: '32.7575° N, 22.6395° E',
-      imageryLabel: 'Sentinel-2, 7 and 22 Sep 2023',
-      before: { sensor: 'Sentinel-2B', when: '7 Sep 2023, 09:21 UTC' },
-      after: { sensor: 'Sentinel-2A', when: '22 Sep 2023, 09:21 UTC' },
-      storm: { sensor: 'MODIS Terra', when: '10 Sep 2023' },
-      graded: { sensor: 'Pléiades', when: '13 Sep 2023, 09:13 UTC' },
+      name: 'Assam earthquake',
+      place: 'Guwahati – Udalguri, Assam, India',
+      event: 'M 5.5 crustal earthquake, 29 km depth',
+      eventDate: '14 Sep 2025',
+      activation: 'USGS us7000qw56 · Orange alert',
+      positionLabel: '26.7097° N, 92.2103° E',
+      imageryLabel: 'OSM + DEM + USGS ShakeMap',
+      before: { sensor: 'OSM + Terrarium DEM', when: 'Pre-event GIS baseline' },
+      after: { sensor: 'USGS ShakeMap + GIS', when: '14 Sep 2025, 11:11 UTC' },
+      storm: { sensor: 'USGS ShakeMap', when: 'MMI 6.2 · 14 Sep 2025' },
+      graded: { sensor: 'GIS Seismic Model', when: 'USGS ShakeMap + OSM + DEM' },
     };
 
 export const GRADES = [
   { label: 'Not graded', color: '#6f8299' },
-  { label: 'Possibly damaged', color: '#F2D35A' },
+  { label: 'Minor / Possible', color: '#F2D35A' },
   { label: 'Damaged', color: '#F39A43' },
-  { label: 'Destroyed', color: '#F04B52' },
+  { label: 'Severe / Collapsed', color: '#F04B52' },
 ] as const;
 
 const env = import.meta.env;
@@ -76,6 +76,6 @@ const base: string = (env.VITE_RESQ_APP_URL ?? '').replace(/\/$/, '');
 export const APP = {
   connected: !!base,
   command: base ? base + (env.VITE_RESQ_ROUTE_COMMAND ?? '/command-centre') : '#command-centre',
-  map: base ? base + (env.VITE_RESQ_ROUTE_MAP ?? '/map/3d') : '#command-centre',
-  fusion: base ? base + (env.VITE_RESQ_ROUTE_FUSION ?? '/fusion') : '#fusion',
+  map: base ? base + (env.VITE_RESQ_ROUTE_MAP ?? '/geographical-intelligence') : '#command-centre/geographical-intelligence',
+  fusion: base ? base + (env.VITE_RESQ_ROUTE_FUSION ?? '/fusion') : '#command-centre/disaster-intelligence',
 };

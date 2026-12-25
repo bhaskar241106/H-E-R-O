@@ -586,20 +586,13 @@ function CommandCentreGate({
   initialRoute?: NavRouteId;
   onBackToStory?: () => void;
 }) {
-  const {
-    status,
-    signInWithPassword,
-    enterTelemetrySession,
-    requestPasswordReset,
-  } = useAuth();
+  const { status, signInWithOfficerChallenge } = useAuth();
   const safeInitial = safeRoute(initialRoute);
 
   if (status !== 'authenticated') {
     return (
       <LoginScreen
-        onSignInWithPassword={signInWithPassword}
-        onEnterTelemetrySession={enterTelemetrySession}
-        onRequestPasswordReset={requestPasswordReset}
+        onSignInWithOfficerChallenge={signInWithOfficerChallenge}
         onBackToStory={onBackToStory}
       />
     );

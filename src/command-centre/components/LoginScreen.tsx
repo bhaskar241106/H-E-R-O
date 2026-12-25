@@ -3,59 +3,139 @@ import {
   Activity,
   ArrowLeft,
   ArrowRight,
+  CheckCircle2,
+  Download,
   Eye,
   EyeOff,
+  FileKey2,
+  KeyRound,
   Lock,
-  Mail,
+  RefreshCw,
   ShieldCheck,
+  User,
 } from 'lucide-react';
 import { Logo, ThemeToggle } from '../../ui/bits';
+import {
+  downloadPasswordProtectedKeyPdf,
+  enrollOfficerVault,
+  findOfficerVault,
+  generate12Keywords,
+  listRegisteredOfficers,
+  pickRandom5Indices,
+  type OfficerVaultRecord,
+} from '../utils/officerKeyPdf';
 
 export interface LoginScreenProps {
-  onSignInWithPassword: (email: string, password: string) => Promise<string | null>;
-  onEnterTelemetrySession: () => void;
-  onRequestPasswordReset: (email: string) => Promise<{ ok: boolean; message: string }>;
+  onSignInWithOfficerChallenge: (
+    name: string,
+    answers: Array<{ index: number; word: string }>,
+  ) => Promise<string | null>;
   onBackToStory?: (() => void) | undefined;
 }
 
 export function LoginScreen({
-  onSignInWithPassword,
-  onEnterTelemetrySession,
-  onRequestPasswordReset,
+  onSignInWithOfficerChallenge,
   onBackToStory,
 }: LoginScreenProps) {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
+  const [registeredList, setRegisteredList] = useState<OfficerVaultRecord[]>(() =>
+    listRegisteredOfficers(),
+  );
+  // Default to Login when an officer already has a Key PDF issued, otherwise start on Issue Key PDF
+  const [mode, setMode] = useState<'login' | 'issue'>(() =>
+    listRegisteredOfficers().length > 0 ? 'login' : 'issue',
+  );
+
+  // Issue Key PDF State
+  const [issueName, setIssueName] = useState('');
+  const [pdfPassword, setPdfPassword] = useState('');
+  const [showPdfPwd, setShowPdfPwd] = useState(false);
+  const [issuedData, setIssuedData] = useState<{
+    record: OfficerVaultRecord;
+    keywords: string[];
+    pdfPassword: string;
+    downloaded: boolean;
+  } | null>(null);
+
+  // Login 5-Word Challenge State
+  const [loginName, setLoginName] = useState(() => listRegisteredOfficers()[0]?.displayName ?? '');
+  const [challengeIndices, setChallengeIndices] = useState<number[]>(() => pickRandom5Indices());
+  const [challengeWords, setChallengeWords] = useState<Record<number, string>>({});
+  const [showChallengeWords, setShowChallengeWords] = useState(false);
+
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleGenerateKeywordsAndEnroll = async (e: FormEvent) => {
     e.preventDefault();
-    if (!email.trim() || !password) {
-      setError('Please enter your Officer Email / ID and password.');
+    if (!issueName.trim()) {
+      setError('Enter your Command Officer Name first.');
+      return;
+    }
+    if (pdfPassword.length < 4) {
+      setError('Set a PDF password of at least 4 characters to protect your 12 keywords.');
       return;
     }
     setSubmitting(true);
     setError(null);
-    setNotice(null);
-    const err = await onSignInWithPassword(email, password);
-    if (err) setError(err);
+    const keywords = generate12Keywords();
+    const record = await enrollOfficerVault(issueName, keywords);
+    setRegisteredList(listRegisteredOfficers());
+    setIssuedData({ record, keywords, pdfPassword, downloaded: false });
+    setLoginName(record.displayName);
     setSubmitting(false);
   };
 
-  const handleResetPassword = async () => {
-    if (!email.trim()) {
-      setError('Enter your Command Officer email first to reset password.');
+  const handleDownloadPdf = () => {
+    if (!issuedData) return;
+    downloadPasswordProtectedKeyPdf({
+      officerName: issuedData.record.displayName,
+      pdfPassword: issuedData.pdfPassword,
+      keywords: issuedData.keywords,
+      fingerprint: issuedData.record.keyFingerprint,
+      issuedAt: issuedData.record.createdAt,
+    });
+    setIssuedData((prev) => (prev ? { ...prev, downloaded: true } : null));
+  };
+
+  const handleProceedToSignIn = () => {
+    if (!issuedData) return;
+    setLoginName(issuedData.record.displayName);
+    setChallengeIndices(pickRandom5Indices());
+    setChallengeWords({});
+    setError(null);
+    setMode('login');
+  };
+
+  const handleRedraw5Positions = () => {
+    setChallengeIndices(pickRandom5Indices());
+    setChallengeWords({});
+    setError(null);
+  };
+
+  const matchedOfficer = findOfficerVault(loginName);
+
+  const handleLoginSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!loginName.trim()) {
+      setError('Enter your registered Command Officer Name.');
+      return;
+    }
+    if (!matchedOfficer) {
+      setError('Officer name not registered on this device yet. Issue your 12-Keyword Key PDF first.');
+      return;
+    }
+    const answers = challengeIndices.map((index) => ({
+      index,
+      word: challengeWords[index] ?? '',
+    }));
+    if (answers.some((a) => !a.word.trim())) {
+      setError('Enter all 5 requested keywords from your password-protected Key PDF.');
       return;
     }
     setSubmitting(true);
     setError(null);
-    setNotice(null);
-    const res = await onRequestPasswordReset(email);
-    if (res.ok) setNotice(res.message);
-    else setError(res.message);
+    const err = await onSignInWithOfficerChallenge(loginName, answers);
+    if (err) setError(err);
     setSubmitting(false);
   };
 
@@ -64,7 +144,7 @@ export function LoginScreen({
       data-lenis-prevent
       className="trinetra-command-shell relative flex h-screen w-screen flex-col overflow-y-auto bg-ink text-paper"
     >
-      {/* Orbital Ambient Glow + Subtle Emblem Watermark */}
+      {/* Orbital Glow + Centered Emblem Watermark */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
         <div
           className="absolute top-1/2 left-1/2 h-[640px] w-[640px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-25 blur-3xl"
@@ -80,8 +160,8 @@ export function LoginScreen({
         />
       </div>
 
-      {/* Minimal Top Bar */}
-      <header className="relative z-20 flex h-14 shrink-0 items-center justify-between border-b border-line bg-deep/80 px-4 backdrop-blur-xl sm:px-6">
+      {/* Top Header */}
+      <header className="relative z-20 flex h-14 shrink-0 items-center justify-between border-b border-line bg-deep/85 px-4 backdrop-blur-xl sm:px-6">
         <div className="flex items-center gap-3">
           {onBackToStory && (
             <button
@@ -106,134 +186,304 @@ export function LoginScreen({
         </div>
       </header>
 
-      {/* Focused Centered Sign-In Experience */}
-      <main className="relative z-10 flex flex-1 items-center justify-center px-4 py-10">
-        <div className="w-full max-w-[430px] space-y-6">
-          {/* Header Block */}
+      {/* Main Focused Portal */}
+      <main className="relative z-10 flex flex-1 items-center justify-center px-4 py-8">
+        <div className="w-full max-w-[490px] space-y-5">
           <div className="text-center">
             <div className="mx-auto inline-flex items-center gap-1.5 rounded-full border border-signal/30 bg-signal/10 px-3 py-1 font-mono text-[10.5px] font-semibold tracking-wider text-signal uppercase">
               <ShieldCheck className="h-3.5 w-3.5" />
-              <span>Unified State Command Centre</span>
+              <span>Command Officer Access</span>
             </div>
-            <h1 className="mt-4 font-display text-3xl font-bold tracking-tight text-paper">
-              Command Officer Sign-In
+            <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-paper">
+              {mode === 'issue' ? 'Issue 12-Keyword Key PDF' : 'Command Officer Sign-In'}
             </h1>
-            <p className="mt-2 text-sm text-mist">
-              Sign in with your official Command Officer credentials to access the operations portal.
+            <p className="mt-1.5 text-sm text-mist">
+              {mode === 'issue'
+                ? 'Enter your name and PDF password to generate 12 recovery keywords and download your encrypted Key Card.'
+                : 'Enter your registered name and any 5 randomly requested keywords from your password-protected PDF.'}
             </p>
           </div>
 
-          {/* Sleek Glass Sign-In Card */}
           <section
-            aria-label="Command Officer Login Form"
+            aria-label={mode === 'issue' ? 'Issue Officer Key PDF' : 'Officer 5-Word Challenge Login'}
             className="rounded-3xl border border-line bg-panel/90 p-6 shadow-[0_24px_60px_rgba(0,0,0,0.28)] backdrop-blur-2xl sm:p-7"
           >
-            <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
-              <div>
-                <label
-                  htmlFor="officer-email"
-                  className="block text-[11px] font-semibold tracking-wider text-mist uppercase"
-                >
-                  Command Officer Email / ID
-                </label>
-                <div className="relative mt-1.5">
-                  <Mail
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-dusk"
-                  />
-                  <input
-                    id="officer-email"
-                    type="email"
-                    autoComplete="email"
-                    autoFocus
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="officer@trinetra.gov.in"
-                    className="w-full rounded-xl border border-line bg-deep py-2.5 pr-3.5 pl-10 text-sm text-paper placeholder:text-dusk focus:border-signal focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between">
-                  <label
-                    htmlFor="officer-password"
-                    className="block text-[11px] font-semibold tracking-wider text-mist uppercase"
-                  >
-                    Password
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => void handleResetPassword()}
-                    className="text-[11px] font-medium text-signal transition hover:underline"
-                  >
-                    Forgot password?
-                  </button>
-                </div>
-                <div className="relative mt-1.5">
-                  <Lock
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-dusk"
-                  />
-                  <input
-                    id="officer-password"
-                    type={showPassword ? 'text' : 'password'}
-                    autoComplete="current-password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter your password"
-                    className="w-full rounded-xl border border-line bg-deep py-2.5 pr-10 pl-10 text-sm text-paper placeholder:text-dusk focus:border-signal focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((s) => !s)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute top-1/2 right-3 -translate-y-1/2 text-dusk transition hover:text-paper"
-                  >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
-                </div>
-              </div>
-
-              {error && (
-                <p
-                  role="alert"
-                  className="rounded-xl border border-lost/40 bg-lost/12 px-3.5 py-2.5 text-xs font-medium text-lost-t"
-                >
-                  {error}
-                </p>
-              )}
-
-              {notice && (
-                <p
-                  role="status"
-                  className="rounded-xl border border-none/40 bg-none/12 px-3.5 py-2.5 text-xs font-medium text-none-t"
-                >
-                  {notice}
-                </p>
-              )}
-
-              <button
-                type="submit"
-                disabled={submitting}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-signal px-5 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_color-mix(in_srgb,var(--color-signal)_35%,transparent)] transition hover:opacity-95 active:scale-[0.99] disabled:opacity-60"
-              >
-                <span>{submitting ? 'Signing In...' : 'Sign In to Command Centre'}</span>
-                <ArrowRight className="h-4 w-4" />
-              </button>
-            </form>
-
-            <div className="mt-5 flex items-center justify-between border-t border-line pt-4 text-xs">
-              <span className="text-mist">Live public telemetry preview</span>
+            {/* Clean Two-Step Mode Bar */}
+            <div className="mb-5 grid grid-cols-2 gap-1.5 rounded-xl border border-line bg-deep p-1 text-xs">
               <button
                 type="button"
-                onClick={onEnterTelemetrySession}
-                className="inline-flex items-center gap-1 font-semibold text-signal transition hover:underline"
+                onClick={() => {
+                  setMode('login');
+                  setError(null);
+                }}
+                className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 font-semibold transition ${
+                  mode === 'login' ? 'bg-signal text-white' : 'text-mist hover:text-paper'
+                }`}
               >
-                <span>Continue without DB login</span>
-                <ArrowRight className="h-3.5 w-3.5" />
+                <KeyRound className="h-3.5 w-3.5" />
+                <span>Officer Sign-In</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('issue');
+                  setError(null);
+                }}
+                className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 font-semibold transition ${
+                  mode === 'issue' ? 'bg-signal text-white' : 'text-mist hover:text-paper'
+                }`}
+              >
+                <FileKey2 className="h-3.5 w-3.5" />
+                <span>New Key PDF</span>
               </button>
             </div>
+
+            {mode === 'issue' ? (
+              !issuedData ? (
+                <form onSubmit={(e) => void handleGenerateKeywordsAndEnroll(e)} className="space-y-4">
+                  <div>
+                    <label
+                      htmlFor="issue-officer-name"
+                      className="block text-[11px] font-semibold tracking-wider text-mist uppercase"
+                    >
+                      Command Officer Name
+                    </label>
+                    <div className="relative mt-1.5">
+                      <User
+                        aria-hidden="true"
+                        className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-dusk"
+                      />
+                      <input
+                        id="issue-officer-name"
+                        type="text"
+                        autoFocus
+                        value={issueName}
+                        onChange={(e) => setIssueName(e.target.value)}
+                        placeholder="e.g. Bhaskar Rao"
+                        className="w-full rounded-xl border border-line bg-deep py-2.5 pr-3.5 pl-10 text-sm text-paper placeholder:text-dusk focus:border-signal focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="issue-pdf-password"
+                      className="block text-[11px] font-semibold tracking-wider text-mist uppercase"
+                    >
+                      Set PDF Password
+                    </label>
+                    <div className="relative mt-1.5">
+                      <Lock
+                        aria-hidden="true"
+                        className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-dusk"
+                      />
+                      <input
+                        id="issue-pdf-password"
+                        type={showPdfPwd ? 'text' : 'password'}
+                        value={pdfPassword}
+                        onChange={(e) => setPdfPassword(e.target.value)}
+                        placeholder="Password to lock downloaded PDF"
+                        className="w-full rounded-xl border border-line bg-deep py-2.5 pr-10 pl-10 text-sm text-paper placeholder:text-dusk focus:border-signal focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPdfPwd((s) => !s)}
+                        aria-label={showPdfPwd ? 'Hide PDF password' : 'Show PDF password'}
+                        className="absolute top-1/2 right-3 -translate-y-1/2 text-dusk transition hover:text-paper"
+                      >
+                        {showPdfPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      </button>
+                    </div>
+                  </div>
+
+                  {error && (
+                    <p
+                      role="alert"
+                      className="rounded-xl border border-lost/40 bg-lost/12 px-3.5 py-2.5 text-xs font-medium text-lost-t"
+                    >
+                      {error}
+                    </p>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-signal px-5 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_color-mix(in_srgb,var(--color-signal)_35%,transparent)] transition hover:opacity-95 disabled:opacity-60"
+                  >
+                    <span>{submitting ? 'Generating 12 Keywords...' : 'Generate 12 Keywords'}</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                </form>
+              ) : (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between gap-2 rounded-xl border border-none/35 bg-none/10 px-3.5 py-2.5 text-xs">
+                    <div>
+                      <p className="font-semibold text-paper">
+                        Key Card Ready · {issuedData.record.displayName}
+                      </p>
+                      <p className="font-mono text-[10.5px] text-none-t">
+                        Vault 0x{issuedData.record.keyFingerprint} · PDF Encrypted
+                      </p>
+                    </div>
+                    <CheckCircle2 className="h-5 w-5 shrink-0 text-none-t" />
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2">
+                    {issuedData.keywords.map((kw, idx) => (
+                      <div
+                        key={idx}
+                        className="flex items-center gap-1.5 rounded-xl border border-line bg-deep px-2.5 py-2"
+                      >
+                        <span className="font-mono text-[10px] font-semibold text-signal">
+                          #{idx + 1}
+                        </span>
+                        <span className="truncate font-mono text-xs font-semibold text-paper">
+                          {kw}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleDownloadPdf}
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-signal px-5 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_color-mix(in_srgb,var(--color-signal)_35%,transparent)] transition hover:opacity-95"
+                  >
+                    <Download className="h-4 w-4" />
+                    <span>
+                      {issuedData.downloaded
+                        ? 'Download Key PDF Again'
+                        : 'Download Password-Protected PDF'}
+                    </span>
+                  </button>
+
+                  <div className="flex items-center justify-between gap-2 pt-1 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIssuedData(null);
+                        setPdfPassword('');
+                      }}
+                      className="font-medium text-mist hover:text-paper"
+                    >
+                      Generate for another officer
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleProceedToSignIn}
+                      className="inline-flex items-center gap-1 font-semibold text-signal hover:underline"
+                    >
+                      <span>Proceed to Sign-In</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              )
+            ) : (
+              <form onSubmit={(e) => void handleLoginSubmit(e)} className="space-y-4">
+                <div>
+                  <div className="flex items-center justify-between">
+                    <label
+                      htmlFor="login-officer-name"
+                      className="block text-[11px] font-semibold tracking-wider text-mist uppercase"
+                    >
+                      Command Officer Name
+                    </label>
+                    {registeredList.length > 0 && (
+                      <span className="font-mono text-[10px] text-mist">
+                        {matchedOfficer ? 'Vault Found' : `${registeredList.length} registered`}
+                      </span>
+                    )}
+                  </div>
+                  <div className="relative mt-1.5">
+                    <User
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-dusk"
+                    />
+                    <input
+                      id="login-officer-name"
+                      type="text"
+                      autoFocus
+                      value={loginName}
+                      onChange={(e) => setLoginName(e.target.value)}
+                      placeholder="Enter your registered name"
+                      className="w-full rounded-xl border border-line bg-deep py-2.5 pr-3.5 pl-10 text-sm text-paper placeholder:text-dusk focus:border-signal focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                {/* 5 Randomly Selected Positions from the 12-Keyword PDF */}
+                <div className="space-y-2.5 rounded-2xl border border-line bg-deep/75 p-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold tracking-wider text-paper uppercase">
+                      Enter 5 Keywords From Your PDF
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setShowChallengeWords((s) => !s)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-line bg-panel px-2 py-1 text-[10.5px] font-medium text-mist hover:text-paper"
+                      >
+                        {showChallengeWords ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+                        <span>{showChallengeWords ? 'Hide' : 'Show'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleRedraw5Positions}
+                        title="Draw 5 new random word positions"
+                        className="inline-flex items-center gap-1 rounded-lg border border-line bg-panel px-2 py-1 text-[10.5px] font-medium text-mist hover:text-paper"
+                      >
+                        <RefreshCw className="h-3 w-3" />
+                        <span>New 5</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {challengeIndices.map((idx) => (
+                      <label
+                        key={idx}
+                        className="flex items-center gap-2 rounded-xl border border-line bg-panel px-3 py-2 focus-within:border-signal"
+                      >
+                        <span className="shrink-0 font-mono text-[11px] font-bold text-signal">
+                          Word #{idx + 1}
+                        </span>
+                        <input
+                          type={showChallengeWords ? 'text' : 'password'}
+                          aria-label={`Word #${idx + 1}`}
+                          autoComplete="off"
+                          spellCheck={false}
+                          value={challengeWords[idx] ?? ''}
+                          onChange={(e) =>
+                            setChallengeWords((prev) => ({ ...prev, [idx]: e.target.value }))
+                          }
+                          placeholder="keyword"
+                          className="w-full min-w-0 border-0 bg-transparent p-0 font-mono text-xs text-paper placeholder:text-dusk/60 focus:outline-none"
+                        />
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                {error && (
+                  <p
+                    role="alert"
+                    className="rounded-xl border border-lost/40 bg-lost/12 px-3.5 py-2.5 text-xs font-medium text-lost-t"
+                  >
+                    {error}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-signal px-5 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_color-mix(in_srgb,var(--color-signal)_35%,transparent)] transition hover:opacity-95 disabled:opacity-60"
+                >
+                  <span>{submitting ? 'Verifying 5 Keywords...' : 'Verify & Sign In'}</span>
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </form>
+            )}
           </section>
         </div>
       </main>

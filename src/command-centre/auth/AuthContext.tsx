@@ -5,24 +5,33 @@ import {
   TrinetraApiClient,
   type AuthenticatedUserContext,
 } from '@trinetra/api-client';
+import { verifyOfficer5Words } from '../utils/officerKeyPdf';
 
 export type AuthStatus = 'unauthenticated' | 'authenticated';
 
-const GUEST_SESSION_KEY = 'trinetra-telemetry-session';
+const SESSION_KEY = 'trinetra-officer-session-v1';
 
-const PUBLIC_OPERATOR_USER: AuthenticatedUserContext = {
-  userId: '00000000-0000-4000-8000-000000000001',
-  email: null,
-  fullName: 'Command Officer (Live Telemetry)',
-  roles: ['command_operator'],
-  primaryRole: 'command_operator',
-};
+function buildOfficerContext(name = 'Command Officer', fingerprint?: string): AuthenticatedUserContext {
+  return {
+    userId: '00000000-0000-4000-8000-000000000001',
+    email: null,
+    fullName: fingerprint ? `${name} · 0x${fingerprint.slice(0, 6)}` : name,
+    roles: ['command_operator'],
+    primaryRole: 'command_operator',
+  };
+}
 
-function hasPublicSession(): boolean {
+function readStoredSession(): { name: string; fingerprint?: string } | null {
   try {
-    return sessionStorage.getItem(GUEST_SESSION_KEY) === '1';
+    const raw = sessionStorage.getItem(SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { name?: string; fingerprint?: string };
+    if (parsed.name) {
+      return { name: parsed.name, ...(parsed.fingerprint ? { fingerprint: parsed.fingerprint } : {}) };
+    }
+    return null;
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -32,19 +41,21 @@ interface AuthContextValue {
   apiClient: TrinetraApiClient | null;
   isLiveSession: boolean;
   authError: string | null;
-  signInWithPassword: (email: string, password: string) => Promise<string | null>;
-  enterTelemetrySession: () => void;
-  requestPasswordReset: (email: string) => Promise<{ ok: boolean; message: string }>;
+  signInWithOfficerChallenge: (
+    name: string,
+    answers: Array<{ index: number; word: string }>,
+  ) => Promise<string | null>;
   signOut: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [status, setStatus] = useState<AuthStatus>(() =>
-    hasPublicSession() ? 'authenticated' : 'unauthenticated',
+  const stored = readStoredSession();
+  const [status, setStatus] = useState<AuthStatus>(() => (stored ? 'authenticated' : 'unauthenticated'));
+  const [user, setUser] = useState<AuthenticatedUserContext>(() =>
+    stored ? buildOfficerContext(stored.name, stored.fingerprint) : buildOfficerContext(),
   );
-  const [user, setUser] = useState<AuthenticatedUserContext>(PUBLIC_OPERATOR_USER);
   const [isLiveSession, setIsLiveSession] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
@@ -86,7 +97,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setStatus('authenticated');
         }
       } catch {
-        // Keep current portal state without blocking
+        // Stay on Officer Key gate
       }
     };
 
@@ -96,9 +107,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!mounted) return;
       if (event === 'SIGNED_OUT' || !session) {
         setIsLiveSession(false);
-        if (!hasPublicSession()) {
+        if (!readStoredSession()) {
           setStatus('unauthenticated');
-          setUser(PUBLIC_OPERATOR_USER);
+          setUser(buildOfficerContext());
         }
         return;
       }
@@ -113,72 +124,41 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [clientBundle]);
 
-  const signInWithPassword = useCallback(
-    async (email: string, password: string): Promise<string | null> => {
-      if (!clientBundle.api) {
-        return 'Authentication backend is unavailable.';
-      }
-      const res = await clientBundle.api.signInWithPassword(email.trim(), password);
-      if (!res.ok) {
-        return res.error.message;
-      }
-      const ctxRes = await clientBundle.api.getCurrentUserContext();
-      if (ctxRes.ok) {
-        setUser(ctxRes.data);
-      } else {
-        setUser({
-          ...PUBLIC_OPERATOR_USER,
-          email: email.trim(),
-          fullName: email.trim().split('@')[0] || 'Command Officer',
-        });
+  const signInWithOfficerChallenge = useCallback(
+    async (
+      name: string,
+      answers: Array<{ index: number; word: string }>,
+    ): Promise<string | null> => {
+      const matched = await verifyOfficer5Words(name, answers);
+      if (!matched) {
+        return 'Verification failed — check your registered Name and the 5 keywords from your PDF.';
       }
       try {
-        sessionStorage.removeItem(GUEST_SESSION_KEY);
+        sessionStorage.setItem(
+          SESSION_KEY,
+          JSON.stringify({ name: matched.displayName, fingerprint: matched.keyFingerprint }),
+        );
       } catch {
         // ignore storage errors
       }
-      setIsLiveSession(true);
+      setUser(buildOfficerContext(matched.displayName, matched.keyFingerprint));
+      setIsLiveSession(false);
       setStatus('authenticated');
       return null;
     },
-    [clientBundle.api],
-  );
-
-  const enterTelemetrySession = useCallback(() => {
-    try {
-      sessionStorage.setItem(GUEST_SESSION_KEY, '1');
-    } catch {
-      // ignore storage errors
-    }
-    setUser(PUBLIC_OPERATOR_USER);
-    setIsLiveSession(false);
-    setStatus('authenticated');
-  }, []);
-
-  const requestPasswordReset = useCallback(
-    async (email: string): Promise<{ ok: boolean; message: string }> => {
-      if (!clientBundle.api) {
-        return { ok: false, message: 'Password reset service is not configured.' };
-      }
-      const res = await clientBundle.api.requestPasswordReset(email.trim());
-      if (res.ok) {
-        return { ok: true, message: 'Password reset email sent if the officer account exists.' };
-      }
-      return { ok: false, message: res.error.message };
-    },
-    [clientBundle.api],
+    [],
   );
 
   const signOut = useCallback(async () => {
     try {
-      sessionStorage.removeItem(GUEST_SESSION_KEY);
+      sessionStorage.removeItem(SESSION_KEY);
     } catch {
       // ignore storage errors
     }
     if (clientBundle.api && isLiveSession) {
       await clientBundle.api.signOut();
     }
-    setUser(PUBLIC_OPERATOR_USER);
+    setUser(buildOfficerContext());
     setIsLiveSession(false);
     setStatus('unauthenticated');
   }, [clientBundle.api, isLiveSession]);
@@ -191,9 +171,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         apiClient: clientBundle.api,
         isLiveSession,
         authError,
-        signInWithPassword,
-        enterTelemetrySession,
-        requestPasswordReset,
+        signInWithOfficerChallenge,
         signOut,
       }}
     >

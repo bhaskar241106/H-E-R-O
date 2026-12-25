@@ -1,6 +1,5 @@
 export type NavRouteId =
   | 'overview'
-  | 'live-map'
   | 'geographical-intelligence'
   | 'evidence-reports'
   | 'analytics'
@@ -9,8 +8,7 @@ export type NavRouteId =
   | 'heatwave'
   | 'rainfall-ews'
   | 'urban-flood'
-  | 'landslide'
-  | 'disaster-intelligence';
+  | 'landslide';
 
 export interface NavItemConfig {
   id: NavRouteId;
@@ -25,31 +23,25 @@ export const COMMAND_CENTRE_NAV: NavItemConfig[] = [
     id: 'overview',
     label: 'Overview',
     implementedInP04: true,
-    description: 'Andhra Pradesh statewide disaster situation summary, map, and recent activity.',
-  },
-  {
-    id: 'live-map',
-    label: 'Live Situation Map',
-    implementedInP04: true,
-    description: 'Full-canvas MapLibre GL JS situational map with layers and coordinates.',
+    description: 'Live situation map, KPI summary, alerts, incidents, and USGS seismic events.',
   },
   {
     id: 'geographical-intelligence',
     label: 'Geographical Intelligence',
     implementedInP04: true,
-    description: 'Andhra Pradesh District, Mandal, and Village navigation and inspection.',
+    description: 'District, Mandal, and Village navigation, spatial queries, and operational alert zones.',
   },
   {
     id: 'evidence-reports',
     label: 'Evidence Inspection',
     implementedInP04: true,
-    description: 'Multimodal evidence gallery, private signed media, and verification history.',
+    description: 'Multimodal evidence gallery, seismic telemetry metadata, and verification history.',
   },
   {
     id: 'analytics',
     label: 'Analytics & Reports',
     implementedInP04: true,
-    description: 'Statewide analytics, date-range filtering, CSV export, and print reporting.',
+    description: 'Analytics breakdown charts, time-series trends, CSV export, and printable reports.',
   },
   {
     id: 'dam-break',
@@ -86,11 +78,5 @@ export const COMMAND_CENTRE_NAV: NavItemConfig[] = [
     label: 'Landslide Risk Monitor',
     implementedInP04: true,
     description: 'Ghat & slope susceptibility, soil saturation & field observations.',
-  },
-  {
-    id: 'disaster-intelligence',
-    label: 'Disaster Intelligence',
-    implementedInP04: true,
-    description: 'GIS-driven disaster intelligence: seismic hazard, DEM terrain, OSM footprints, and hospital response routing.',
   },
 ];

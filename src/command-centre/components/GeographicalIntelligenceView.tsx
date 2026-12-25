@@ -38,6 +38,7 @@ import type {
   TrinetraApiClient,
 } from '@trinetra/api-client';
 import { EmptyState, ErrorState, LoadingState } from '@trinetra/shared-ui';
+import { useAuth } from '../auth/AuthContext';
 import type { GisLayerDefinition } from '../gis/layerRegistry';
 import { GeographyInspector, type SelectedGeography } from './GeographyInspector';
 import { StatewideMap } from './StatewideMap';
@@ -52,7 +53,7 @@ import {
   type GeoHistoryEvent,
 } from './geo/GeoModals';
 
-const AP_TOTAL_DISTRICTS = 26;
+const AP_TOTAL_DISTRICTS = 28;
 const DEFAULT_QUERY_COORDS = { lon: 80.648, lat: 16.5062, label: 'Amaravati / Vijayawada' };
 
 const RADIUS_OPTIONS = [
@@ -150,6 +151,7 @@ export function GeographicalIntelligenceView({
   editingOperationalZone = null,
   onClearEditingOperationalZone,
 }: GeographicalIntelligenceViewProps) {
+  const { isLiveSession } = useAuth();
   const mapSectionRef = useRef<HTMLDivElement>(null);
   const roadmapSectionRef = useRef<HTMLElement>(null);
   const spatialQueryRef = useRef<HTMLElement>(null);
@@ -232,7 +234,11 @@ export function GeographicalIntelligenceView({
   // Load external datasets & initial 2km spatial exposure query
   const runSpatialQuery = useCallback(
     async (lonVal = Number(queryLon), latVal = Number(queryLat), rad = queryRadius) => {
-      if (!apiClient) return;
+      if (!apiClient || !isLiveSession) {
+        setExposureError(null);
+        setExposureLoading(false);
+        return;
+      }
       if (Number.isNaN(lonVal) || Number.isNaN(latVal)) {
         setExposureError('Enter valid numeric longitude and latitude coordinates.');
         return;
@@ -248,11 +254,13 @@ export function GeographicalIntelligenceView({
       }
       setExposureLoading(false);
     },
-    [apiClient, pushHistory, queryLat, queryLon, queryRadius],
+    [apiClient, isLiveSession, pushHistory, queryLat, queryLon, queryRadius],
   );
 
   useEffect(() => {
-    if (!apiClient) {
+    if (!apiClient || !isLiveSession) {
+      setDatasets([]);
+      setDatasetsError(null);
       setDatasetsLoading(false);
       return;
     }
@@ -283,8 +291,25 @@ export function GeographicalIntelligenceView({
 
   // Debounced admin unit search (name or LGD code)
   useEffect(() => {
-    if (!apiClient || !searchQuery.trim()) {
+    if (!searchQuery.trim()) {
       setSearchResults([]);
+      return;
+    }
+    if (!apiClient || !isLiveSession) {
+      const q = searchQuery.trim().toLowerCase();
+      setSearchResults(
+        districts
+          .filter((d) => d.name.toLowerCase().includes(q) || (d.lgd_code ?? '').toLowerCase().includes(q))
+          .slice(0, 15)
+          .map((d) => ({
+            id: d.id,
+            level: 'district',
+            name: d.name,
+            lgd_code: d.lgd_code,
+            parent_id: null,
+            has_boundary: true,
+          })),
+      );
       return;
     }
     const timer = setTimeout(() => {
@@ -293,7 +318,7 @@ export function GeographicalIntelligenceView({
       });
     }, 250);
     return () => clearTimeout(timer);
-  }, [apiClient, searchQuery]);
+  }, [apiClient, isLiveSession, districts, searchQuery]);
 
   // Client-side structural validation against loaded boundary GeoJSON
   const runLayerValidation = useCallback(() => {
@@ -461,13 +486,17 @@ export function GeographicalIntelligenceView({
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-[12px] font-medium text-[#64748B]">Spatial Assets</p>
-            <p className="mt-1 text-[24px] leading-none font-bold text-[#17243A] tabular-nums">
-              {exposureLoading && totalSpatialAssets === null
-                ? '...'
-                : totalSpatialAssets !== null
-                  ? totalSpatialAssets
-                  : 'Unavailable'}
-            </p>
+            {exposureLoading && totalSpatialAssets === null ? (
+              <p className="mt-1 text-[24px] leading-none font-bold text-[#17243A] tabular-nums">...</p>
+            ) : totalSpatialAssets !== null ? (
+              <p className="mt-1 text-[24px] leading-none font-bold text-[#17243A] tabular-nums">
+                {totalSpatialAssets}
+              </p>
+            ) : (
+              <p className="mt-1 truncate text-[17px] leading-tight font-bold text-[#64748B]">
+                Unavailable
+              </p>
+            )}
             <p className="mt-1.5 truncate text-[11px] text-[#64748B]">
               {exposure ? `Mapped (${(exposure.radius_m / 1000).toFixed(1)} km query)` : 'Baseline query pending'}
             </p>

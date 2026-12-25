@@ -201,8 +201,8 @@ function Platform() {
         <p className="lede mt-5 max-w-[44rem]">A multimodal disaster intelligence platform connecting GIS hazard layers, field evidence, structural exposure assessment and geospatial response planning.</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Go href={APP.command} className="btn btn-solid" arrow>Launch TriNetra</Go>
-          <Go href={APP.map}>Explore 3D Intelligence</Go>
-          <Go href={APP.fusion}>Explore GIS Intelligence</Go>
+          <Go href={APP.map}>Geographical Intelligence</Go>
+          <Go href={APP.fusion}>Analytics &amp; Reports</Go>
         </div>
       </Beat>
     </section>

@@ -22,6 +22,8 @@ import type {
   TrinetraApiClient,
 } from '@trinetra/api-client';
 import { EmptyState, ErrorState, LoadingState, StatusBadge } from '@trinetra/shared-ui';
+import { useAuth } from '../auth/AuthContext';
+import { fetchLiveIndiaEarthquakes } from '../services/usgsEarthquakes';
 import type { NavRouteId } from '../navigation/routes';
 import {
   EvidenceCompareModal,
@@ -112,6 +114,7 @@ export function EvidenceInspectionView({
   onOpenIncident,
   onNavigateRoute,
 }: EvidenceInspectionViewProps) {
+  const { isLiveSession } = useAuth();
   const [items, setItems] = useState<EvidenceRecordItem[]>([]);
   const [media, setMedia] = useState<IncidentMediaRecord[]>([]);
   const [sourceFilter, setSourceFilter] = useState('');
@@ -281,7 +284,33 @@ export function EvidenceInspectionView({
   };
 
   const loadEvidence = useCallback(async () => {
-    if (!apiClient) return;
+    if (!apiClient || !isLiveSession) {
+      setLoading(true);
+      setError(null);
+      const feed = await fetchLiveIndiaEarthquakes();
+      const mapped: EvidenceRecordItem[] = feed.seismicIncidents.map((inc) => ({
+        id: inc.id.replace('usgs-inc-', 'usgs-ev-'),
+        incident_id: inc.id,
+        source_type: 'sensor',
+        title: inc.title,
+        summary: `Live USGS FDSN seismic detection · ${inc.districts?.name ?? 'India Seismic Region'} · Severity ${inc.severity}`,
+        captured_at: inc.reported_at,
+        verification_status: inc.verification_status,
+        location: inc.location,
+        incident_media: [],
+        created_at: inc.reported_at,
+      } as unknown as EvidenceRecordItem));
+      setItems(mapped);
+      setMedia([]);
+      if (initialEvidenceId) {
+        const match = mapped.find((i) => i.id === initialEvidenceId);
+        if (match) setSelected(match);
+      } else if (mapped.length > 0) {
+        setSelected((prev) => prev ?? mapped[0]);
+      }
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setError(null);
     const res = await apiClient.listEvidenceRecords({
@@ -299,7 +328,7 @@ export function EvidenceInspectionView({
       setError(res.error.message);
     }
     setLoading(false);
-  }, [apiClient, sourceFilter, initialEvidenceId]);
+  }, [apiClient, isLiveSession, sourceFilter, initialEvidenceId]);
 
   useEffect(() => {
     void loadEvidence();
@@ -313,7 +342,7 @@ export function EvidenceInspectionView({
     setVisionError(null);
     setVisionQuestion('');
 
-    if (!apiClient || !selected) {
+    if (!apiClient || !selected || !isLiveSession || selected.id.startsWith('usgs-')) {
       setSignedUrl(null);
       setHistory([]);
       return;
@@ -590,7 +619,12 @@ export function EvidenceInspectionView({
   }, [items]);
 
   const verifiedCount = useMemo(
-    () => items.filter((i) => i.verification_status === 'independently_verified').length,
+    () =>
+      items.filter(
+        (i) =>
+          i.verification_status === 'independently_verified' ||
+          i.verification_status === 'verified',
+      ).length,
     [items],
   );
   const pendingCount = useMemo(
@@ -1517,7 +1551,7 @@ export function EvidenceInspectionView({
                     {onNavigateRoute && (
                       <button
                         type="button"
-                        onClick={() => onNavigateRoute('live-map')}
+                        onClick={() => onNavigateRoute('geographical-intelligence')}
                         className="text-[11px] font-medium text-[#1769E0] hover:underline"
                       >
                         View on Map

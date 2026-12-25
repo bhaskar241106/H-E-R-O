@@ -9,16 +9,13 @@ import {
   FileSearch,
   Flame,
   LayoutDashboard,
-  Map as MapIcon,
   Mountain,
-  Target,
   Waves,
 } from 'lucide-react';
 import { COMMAND_CENTRE_NAV, type NavRouteId } from '../navigation/routes';
 
 const ICONS: Record<NavRouteId, typeof LayoutDashboard> = {
   overview: LayoutDashboard,
-  'live-map': MapIcon,
   'geographical-intelligence': Compass,
   'evidence-reports': FileSearch,
   analytics: BarChart3,
@@ -28,7 +25,6 @@ const ICONS: Record<NavRouteId, typeof LayoutDashboard> = {
   'rainfall-ews': CloudRain,
   'urban-flood': Droplets,
   landslide: Mountain,
-  'disaster-intelligence': Target,
 };
 
 export interface SidebarNavigationProps {

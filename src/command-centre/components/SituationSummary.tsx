@@ -68,20 +68,20 @@ export function SituationSummary({
   return (
     <section
       aria-label="Statewide Situation Summary"
-      className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6"
+      className="grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-6"
     >
       {cards.map((c) => {
         const Icon = c.icon;
         return (
           <div
             key={c.label}
-            className={`flex items-center gap-3 rounded-xl border border-line border-l-4 ${c.accentBorder} bg-panel px-3.5 py-3 shadow-sm transition hover:-translate-y-0.5`}
+            className={`flex items-center gap-3 rounded-xl border border-line border-l-4 ${c.accentBorder} bg-panel px-4 py-3 shadow-sm transition hover:-translate-y-0.5`}
           >
             <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line ${c.iconBg}`}>
               <Icon className="h-4 w-4" />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-[10px] font-semibold tracking-wider text-mist uppercase">
+              <p className="text-[10.5px] font-semibold tracking-wide text-mist uppercase">
                 {c.label}
               </p>
               <p className="font-display mt-1 text-[22px] leading-none font-bold tracking-tight text-paper tabular-nums">

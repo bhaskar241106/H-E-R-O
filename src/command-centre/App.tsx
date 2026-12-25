@@ -12,13 +12,11 @@ import { LoginScreen } from './components/LoginScreen';
 import { CommandCentreLayout } from './components/CommandCentreLayout';
 import { DashboardOverview } from './components/DashboardOverview';
 import { GeographicalIntelligenceView } from './components/GeographicalIntelligenceView';
-import { LiveSituationMapView } from './components/LiveSituationMapView';
 import type { SelectedGeography } from './components/GeographyInspector';
 import { ModulePlaceholder } from './components/ModulePlaceholder';
 import { EvidenceInspectionView } from './components/EvidenceInspectionView';
 import { AnalyticsReportingView } from './components/AnalyticsReportingView';
 import { IntelligenceModuleRenderer } from './components/intelligence/IntelligenceModuleRenderer';
-import { DisasterIntelligence3DView } from './components/intelligence/DisasterIntelligence3DView';
 import { OperationalZoneDetailModal } from './components/geo/OperationalAlertZonesPanel';
 import { fetchLiveIndiaEarthquakes, fetchPast24hEarthquakes, type Earthquake24hRecord } from './services/usgsEarthquakes';
 import type { IntelligenceModuleId } from './config/intelligenceModules';
@@ -406,47 +404,11 @@ function AuthenticatedCommandCentre({
           initialIncidentId={focusedIncidentId}
           onOpenEvidence={(evId) => {
             setFocusedEvidenceId(evId);
-            setActiveRoute('evidence-reports');
+            selectRoute('evidence-reports');
           }}
           onSelectIncident={(id) => setFocusedIncidentId(id)}
           operationalZones={operationalZones}
           onSelectOperationalZone={(id) => setSelectedOpZoneId(id)}
-        />
-      )}
-
-      {activeRoute === 'live-map' && (
-        <LiveSituationMapView
-          apiClient={apiClient}
-          counts={counts}
-          incidents={incidents}
-          events={events}
-          districts={districts}
-          layers={layers}
-          boundaryData={boundaryData}
-          loading={loading}
-          operationalZones={operationalZones}
-          onSelectOperationalZone={(id) => setSelectedOpZoneId(id)}
-          error={error}
-          lastUpdatedAt={lastUpdatedAt}
-          resetSignal={resetSignal}
-          cursorCoords={cursorCoords}
-          onCoordinateHover={setCursorCoords}
-          onToggleLayer={handleToggleLayer}
-          onResetOverview={() => {
-            setSelectedDistrictId('');
-            setSelectedMandalId('');
-            setSelectedVillageId('');
-            setMandals([]);
-            setVillages([]);
-            setSelectedGeography(null);
-            setResetSignal((n) => n + 1);
-          }}
-          onRefresh={() => void loadDashboardData()}
-          onSelectIncident={(id) => {
-            setFocusedIncidentId(id);
-            setActiveRoute('overview');
-          }}
-          onNavigateRoute={setActiveRoute}
         />
       )}
 
@@ -457,9 +419,9 @@ function AuthenticatedCommandCentre({
           initialEvidenceId={focusedEvidenceId}
           onOpenIncident={(incId) => {
             setFocusedIncidentId(incId);
-            setActiveRoute('overview');
+            selectRoute('overview');
           }}
-          onNavigateRoute={setActiveRoute}
+          onNavigateRoute={selectRoute}
         />
       )}
 
@@ -470,15 +432,7 @@ function AuthenticatedCommandCentre({
           layers={layers}
           boundaryData={boundaryData}
           user={user}
-          onNavigateRoute={setActiveRoute}
-        />
-      )}
-
-      {activeRoute === 'disaster-intelligence' && (
-        <DisasterIntelligence3DView
-          apiClient={apiClient}
-          districts={districts}
-          districtBoundaryFc={boundaryData['ap-district-boundaries']}
+          onNavigateRoute={selectRoute}
         />
       )}
 
@@ -567,11 +521,11 @@ function AuthenticatedCommandCentre({
           onClose={() => setSelectedOpZoneId(null)}
           onUpdated={() => void refreshOperationalZones()}
           onZoomToZone={() => {
-            setActiveRoute('geographical-intelligence');
+            selectRoute('geographical-intelligence');
           }}
           onEditGeometry={(zone) => {
             setEditingOpZone(zone);
-            setActiveRoute('geographical-intelligence');
+            selectRoute('geographical-intelligence');
           }}
         />
       )}

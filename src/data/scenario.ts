@@ -77,5 +77,5 @@ export const APP = {
   connected: !!base,
   command: base ? base + (env.VITE_RESQ_ROUTE_COMMAND ?? '/command-centre') : '#command-centre',
   map: base ? base + (env.VITE_RESQ_ROUTE_MAP ?? '/geographical-intelligence') : '#command-centre/geographical-intelligence',
-  fusion: base ? base + (env.VITE_RESQ_ROUTE_FUSION ?? '/fusion') : '#command-centre/disaster-intelligence',
+  fusion: base ? base + (env.VITE_RESQ_ROUTE_FUSION ?? '/analytics') : '#command-centre/analytics',
 };

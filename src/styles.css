@@ -336,37 +336,68 @@ input[type='range'].dial { appearance: none; width: 100%; height: 28px; backgrou
 }
 
 /* ============================================================================
-   TriNetra Liquid Morphism (Liquid Glass) — Officer Login & Sign-Up Portal
+   TriNetra Liquid Morphism (Warm Basalt & Alabaster — Zero Blue / Zero Neon)
    ============================================================================ */
+.trinetra-login-shell {
+  --login-bg: #121110;
+  --login-surface: linear-gradient(150deg, rgb(36 33 30 / 0.78) 0%, rgb(24 22 20 / 0.66) 100%);
+  --login-edge: rgb(245 238 226 / 0.14);
+  --login-highlight: rgb(255 249 238 / 0.24);
+  --login-well: rgb(255 252 246 / 0.045);
+  --login-well-focus: rgb(255 252 246 / 0.085);
+  --login-well-edge: rgb(245 238 226 / 0.11);
+  --login-pill: rgb(255 250 242 / 0.075);
+  --login-ink: #f4efe6;
+  --login-muted: #aba396;
+  --login-accent: #d4c3a3;
+  --login-cta-bg: #f4efe6;
+  --login-cta-ink: #141210;
+  --login-shadow: 0 36px 90px -24px rgb(0 0 0 / 0.72);
+  background-color: var(--login-bg);
+  color: var(--login-ink);
+}
+
+[data-theme='light'] .trinetra-login-shell {
+  --login-bg: #ede8df;
+  --login-surface: linear-gradient(150deg, rgb(255 253 249 / 0.82) 0%, rgb(248 244 236 / 0.64) 100%);
+  --login-edge: rgb(255 255 255 / 0.92);
+  --login-highlight: rgb(255 255 255 / 0.95);
+  --login-well: rgb(255 255 255 / 0.56);
+  --login-well-focus: rgb(255 255 255 / 0.92);
+  --login-well-edge: rgb(42 36 28 / 0.1);
+  --login-pill: rgb(255 255 255 / 0.64);
+  --login-ink: #1c1916;
+  --login-muted: #696156;
+  --login-accent: #7a6646;
+  --login-cta-bg: #1f1c18;
+  --login-cta-ink: #faf7f2;
+  --login-shadow: 0 32px 80px -22px rgb(48 39 26 / 0.16);
+}
+
 @keyframes liquid-morph-a {
   0%, 100% {
-    transform: translate3d(-12%, -8%, 0) scale(1);
+    transform: translate3d(-8%, -6%, 0) scale(1);
     border-radius: 58% 42% 48% 52% / 44% 56% 44% 56%;
   }
   50% {
-    transform: translate3d(8%, 6%, 0) scale(1.1);
+    transform: translate3d(6%, 5%, 0) scale(1.08);
     border-radius: 42% 58% 36% 64% / 58% 40% 60% 42%;
   }
 }
 
 @keyframes liquid-morph-b {
   0%, 100% {
-    transform: translate3d(10%, 10%, 0) scale(1);
+    transform: translate3d(8%, 8%, 0) scale(1);
     border-radius: 46% 54% 62% 38% / 52% 42% 58% 48%;
   }
   50% {
-    transform: translate3d(-10%, -6%, 0) scale(1.12);
+    transform: translate3d(-7%, -5%, 0) scale(1.09);
     border-radius: 62% 38% 44% 56% / 40% 60% 40% 60%;
   }
 }
 
-.liquid-orb-a {
-  animation: liquid-morph-a 16s ease-in-out infinite;
-}
-
-.liquid-orb-b {
-  animation: liquid-morph-b 20s ease-in-out infinite;
-}
+.liquid-orb-a { animation: liquid-morph-a 18s ease-in-out infinite; }
+.liquid-orb-b { animation: liquid-morph-b 22s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   .liquid-orb-a, .liquid-orb-b { animation: none; }
@@ -375,115 +406,75 @@ input[type='range'].dial { appearance: none; width: 100%; height: 28px; backgrou
 .liquid-glass-card {
   position: relative;
   overflow: hidden;
-  border-radius: 30px;
-  background: linear-gradient(
-    145deg,
-    rgb(255 255 255 / 0.11) 0%,
-    rgb(255 255 255 / 0.04) 55%,
-    rgb(72 168 255 / 0.06) 100%
-  );
-  border: 1px solid rgb(255 255 255 / 0.18);
-  backdrop-filter: blur(42px) saturate(185%);
-  -webkit-backdrop-filter: blur(42px) saturate(185%);
+  border-radius: 40px;
+  background: var(--login-surface);
+  border: 1px solid var(--login-edge);
+  backdrop-filter: blur(44px) saturate(145%);
+  -webkit-backdrop-filter: blur(44px) saturate(145%);
   box-shadow:
-    inset 0 1.5px 0 rgb(255 255 255 / 0.34),
-    inset 0 -1px 0 rgb(255 255 255 / 0.08),
-    0 32px 72px -18px rgb(0 4 12 / 0.65);
+    inset 0 1.5px 0 var(--login-highlight),
+    inset 0 -1px 0 rgb(0 0 0 / 0.06),
+    var(--login-shadow);
 }
 
 .liquid-glass-card::before {
   content: '';
   position: absolute;
-  inset: 0 12% auto 12%;
+  inset: 0 14% auto 14%;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.65), transparent);
+  background: linear-gradient(90deg, transparent, var(--login-highlight), transparent);
   pointer-events: none;
 }
 
-[data-theme='light'] .liquid-glass-card {
-  background: linear-gradient(
-    145deg,
-    rgb(255 255 255 / 0.72) 0%,
-    rgb(245 249 255 / 0.48) 55%,
-    rgb(225 239 255 / 0.56) 100%
-  );
-  border: 1px solid rgb(255 255 255 / 0.85);
-  box-shadow:
-    inset 0 2px 0 rgb(255 255 255 / 0.95),
-    inset 0 -1px 0 rgb(15 23 42 / 0.06),
-    0 28px 64px -16px rgb(15 35 72 / 0.16);
-}
-
 .liquid-glass-well {
-  background: rgb(255 255 255 / 0.055);
-  border: 1px solid rgb(255 255 255 / 0.12);
-  backdrop-filter: blur(18px) saturate(150%);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  background: var(--login-well);
+  border: 1px solid var(--login-well-edge);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
   box-shadow:
-    inset 0 1px 2px rgb(0 0 0 / 0.24),
+    inset 0 1px 2px rgb(0 0 0 / 0.14),
     inset 0 1px 0 rgb(255 255 255 / 0.06);
   transition: border-color 0.22s, box-shadow 0.22s, background-color 0.22s;
 }
 
 .liquid-glass-well:focus-within {
-  border-color: var(--color-signal);
-  background: rgb(255 255 255 / 0.09);
-  box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--color-signal) 22%, transparent),
-    inset 0 1px 0 rgb(255 255 255 / 0.16);
+  border-color: var(--login-accent);
+  background: var(--login-well-focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--login-accent) 18%, transparent);
 }
 
-[data-theme='light'] .liquid-glass-well {
-  background: rgb(255 255 255 / 0.58);
-  border: 1px solid rgb(15 23 42 / 0.1);
-  box-shadow:
-    inset 0 1.5px 3px rgb(15 23 42 / 0.05),
-    0 1px 0 rgb(255 255 255 / 0.85);
+.trinetra-login-shell .liquid-glass-well input {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  color: var(--login-ink) !important;
+  outline: none !important;
 }
 
-[data-theme='light'] .liquid-glass-well:focus-within {
-  background: rgb(255 255 255 / 0.88);
-  border-color: var(--color-signal);
-  box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--color-signal) 18%, transparent),
-    0 4px 14px rgb(0 113 227 / 0.08);
+.trinetra-login-shell input:focus,
+.trinetra-login-shell button:focus-visible {
+  outline-color: var(--login-accent) !important;
+  border-color: transparent !important;
 }
 
 .liquid-glass-pill {
-  background: rgb(255 255 255 / 0.08);
-  border: 1px solid rgb(255 255 255 / 0.16);
-  backdrop-filter: blur(20px) saturate(165%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
-}
-
-[data-theme='light'] .liquid-glass-pill {
-  background: rgb(255 255 255 / 0.62);
-  border: 1px solid rgb(255 255 255 / 0.9);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.95),
-    0 4px 14px rgb(15 35 72 / 0.07);
+  background: var(--login-pill);
+  border: 1px solid var(--login-edge);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
 }
 
 .liquid-cta-btn {
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(
-    135deg,
-    var(--color-signal) 0%,
-    color-mix(in srgb, var(--color-signal) 78%, #2563eb) 100%
-  );
+  background: var(--login-cta-bg);
+  color: var(--login-cta-ink);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.42),
-    0 12px 28px -6px color-mix(in srgb, var(--color-signal) 48%, transparent);
-  transition: transform 0.18s var(--ease-out-soft), box-shadow 0.22s, filter 0.22s;
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 12px 28px -10px rgb(0 0 0 / 0.35);
+  transition: transform 0.18s var(--ease-out-soft), opacity 0.2s, box-shadow 0.22s;
 }
 
 .liquid-cta-btn:hover:not(:disabled) {
-  filter: brightness(1.06);
+  opacity: 0.92;
   transform: translateY(-1px);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.55),
-    0 16px 34px -6px color-mix(in srgb, var(--color-signal) 58%, transparent);
 }
 
 .liquid-cta-btn:active:not(:disabled) {
